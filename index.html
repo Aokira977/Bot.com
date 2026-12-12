@@ -1,0 +1,3962 @@
+```html
+<!DOCTYPE html>
+<html lang="id" data-theme="cyber-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AOKIRA AI — Futuristic Local Technology Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --bg-main: #050816;
+  --bg-secondary: #0B1225;
+  --bg-elevated: rgba(11, 18, 37, 0.88);
+  --bg-user-bubble: linear-gradient(135deg, #0D2A5C 0%, #123E8A 100%);
+  --bg-bot-bubble: rgba(11, 18, 37, 0.94);
+  --primary: #1677FF;
+  --accent: #00E5FF;
+  --text-main: #F4F7FF;
+  --text-muted: #8493AC;
+  --border-subtle: rgba(132, 147, 172, 0.18);
+  --border-cyan: rgba(0, 229, 255, 0.28);
+  --glow-cyan: 0 0 18px rgba(0, 229, 255, 0.24);
+  --glow-blue: 0 0 22px rgba(22, 119, 255, 0.28);
+  --danger: #FF4D6D;
+  --success: #00F5A0;
+  --sidebar-width: 296px;
+  --header-height: 64px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-tech: 'Orbitron', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html[data-theme="electric-slate"] {
+  --bg-main: #070D1F;
+  --bg-secondary: #0F1A36;
+  --bg-elevated: rgba(15, 26, 54, 0.92);
+  --bg-user-bubble: linear-gradient(135deg, #164494 0%, #1677FF 100%);
+  --bg-bot-bubble: rgba(15, 26, 54, 0.96);
+  --border-cyan: rgba(0, 229, 255, 0.38);
+}
+
+html.no-glow {
+  --glow-cyan: none;
+  --glow-blue: none;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.24);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 229, 255, 0.45);
+}
+
+/* Background Canvas & Cyber Grid */
+#particleCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cyber-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85) 35%, transparent 100%);
+}
+
+/* App Shell */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 100dvh;
+  width: 100%;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 22, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 25;
+}
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: rgba(11, 18, 37, 0.9);
+  backdrop-filter: blur(18px);
+  border-right: 1px solid var(--border-cyan);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 14px 12px;
+  gap: 14px;
+  transition: margin-left 0.28s cubic-bezier(0.4, 0, 0.2, 1), transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 30;
+}
+
+.app-shell.sidebar-collapsed .sidebar {
+  margin-left: calc(-1 * var(--sidebar-width));
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.45));
+}
+
+.aokira-logo-svg {
+  width: 40px;
+  height: 40px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-family: var(--font-tech);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+}
+
+.brand-subtitle {
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.accent-cyan {
+  color: var(--accent);
+}
+
+.sidebar-close-btn {
+  display: none;
+}
+
+/* Robot Core Card */
+.robot-core-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(22, 119, 255, 0.14), rgba(0, 229, 255, 0.06));
+  border: 1px solid var(--border-cyan);
+  box-shadow: var(--glow-cyan);
+}
+
+.robot-avatar-ring {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(5, 8, 22, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.robot-svg {
+  width: 28px;
+  height: 28px;
+}
+
+.robot-core-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.robot-core-name {
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+
+.robot-core-mode {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* New Chat Button */
+.new-chat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(0, 229, 255, 0.55);
+  background: linear-gradient(135deg, rgba(22, 119, 255, 0.28), rgba(0, 229, 255, 0.18));
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--glow-cyan);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.new-chat-btn svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+}
+
+.new-chat-btn:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, rgba(22, 119, 255, 0.42), rgba(0, 229, 255, 0.28));
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.36);
+}
+
+/* History Section */
+.history-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.history-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(22, 119, 255, 0.18);
+  color: var(--accent);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+}
+
+.history-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(5, 8, 22, 0.45);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.history-item:hover {
+  background: rgba(22, 119, 255, 0.12);
+  border-color: rgba(0, 229, 255, 0.22);
+}
+
+.history-item.active {
+  background: rgba(22, 119, 255, 0.2);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.12);
+}
+
+.history-item-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.83rem;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.75;
+}
+
+.history-item:hover .history-item-actions {
+  opacity: 1;
+}
+
+.history-action-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.history-action-btn:hover {
+  color: var(--accent);
+  background: rgba(0, 229, 255, 0.12);
+}
+
+.history-action-btn.delete:hover {
+  color: var(--danger);
+  background: rgba(255, 77, 109, 0.15);
+}
+
+.history-action-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Sidebar Navigation */
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+}
+
+.nav-menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s ease;
+}
+
+.nav-menu-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.nav-menu-btn:hover {
+  color: var(--text-main);
+  background: rgba(0, 229, 255, 0.08);
+  border-color: rgba(0, 229, 255, 0.22);
+}
+
+.nav-menu-btn:hover svg {
+  color: var(--accent);
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+  text-align: center;
+}
+
+.dev-credit {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+/* Main Workspace */
+.main-workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+/* Header */
+.top-header {
+  height: var(--header-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  background: rgba(11, 18, 37, 0.78);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-cyan);
+}
+
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-logo-svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.45));
+}
+
+.header-brand {
+  font-family: var(--font-tech);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-main);
+}
+
+.status-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.badge-online {
+  background: rgba(0, 245, 160, 0.12);
+  color: var(--success);
+  border: 1px solid rgba(0, 245, 160, 0.35);
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 8px var(--success);
+  animation: pulseGlow 1.8s infinite ease-in-out;
+}
+
+.badge-local {
+  background: rgba(22, 119, 255, 0.16);
+  color: var(--accent);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+}
+
+.active-chat-title {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(5, 8, 22, 0.55);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+.icon-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.icon-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(0, 229, 255, 0.1);
+  box-shadow: var(--glow-cyan);
+}
+
+/* Chat Viewport */
+.chat-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Welcome Screen */
+.welcome-screen {
+  margin: auto;
+  max-width: 820px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 8px;
+  animation: fadeUp 0.45s ease;
+}
+
+.welcome-emblem {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+}
+
+.emblem-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 229, 255, 0.4);
+  animation: spinSlow 18s linear infinite;
+}
+
+.welcome-logo-svg {
+  width: 76px;
+  height: 76px;
+  filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.45));
+}
+
+.welcome-title {
+  font-family: var(--font-tech);
+  font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: linear-gradient(90deg, #F4F7FF 0%, #00E5FF 55%, #1677FF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.welcome-subtitle {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.welcome-prompt {
+  font-size: 0.92rem;
+  color: var(--accent);
+  margin-bottom: 26px;
+}
+
+.recommendation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.rec-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 18, 37, 0.82);
+  border: 1px solid var(--border-cyan);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rec-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: var(--glow-cyan);
+  background: rgba(16, 28, 56, 0.92);
+}
+
+.rec-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(22, 119, 255, 0.22);
+  color: var(--accent);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+}
+
+.rec-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.rec-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Messages Container */
+.messages-container {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.message-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  animation: msgSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.message-row.user {
+  justify-content: flex-end;
+}
+
+.message-row.bot {
+  justify-content: flex-start;
+}
+
+.bot-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(11, 18, 37, 0.95);
+  border: 1px solid var(--border-cyan);
+  box-shadow: var(--glow-cyan);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.bot-avatar svg {
+  width: 24px;
+  height: 24px;
+}
+
+.message-bubble-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: min(78%, 720px);
+}
+
+.message-row.user .message-bubble-wrap {
+  align-items: flex-end;
+}
+
+.message-bubble {
+  padding: 14px 17px;
+  border-radius: var(--radius-lg);
+  font-size: 0.93rem;
+  line-height: 1.65;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.message-row.user .message-bubble {
+  background: var(--bg-user-bubble);
+  border: 1px solid rgba(22, 119, 255, 0.55);
+  border-bottom-right-radius: 4px;
+  color: var(--text-main);
+  box-shadow: var(--glow-blue);
+}
+
+.message-row.bot .message-bubble {
+  background: var(--bg-bot-bubble);
+  border: 1px solid var(--border-cyan);
+  border-top-left-radius: 4px;
+  color: var(--text-main);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+}
+
+.message-bubble p {
+  margin-bottom: 10px;
+}
+
+.message-bubble p:last-child {
+  margin-bottom: 0;
+}
+
+.message-bubble ul, .message-bubble ol {
+  margin: 8px 0 12px 20px;
+}
+
+.message-bubble li {
+  margin-bottom: 4px;
+}
+
+.message-bubble h4 {
+  font-family: var(--font-tech);
+  font-size: 0.85rem;
+  color: var(--accent);
+  margin: 12px 0 6px;
+  letter-spacing: 0.04em;
+}
+
+.bot-intro-block {
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px dashed rgba(0, 229, 255, 0.22);
+  color: #D9EAFF;
+}
+
+.attachment-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(0, 229, 255, 0.14);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+/* Code Blocks with Syntax Highlighting */
+.code-block-wrapper {
+  margin: 12px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  background: #030611;
+}
+
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: rgba(22, 119, 255, 0.14);
+  border-bottom: 1px solid rgba(0, 229, 255, 0.18);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+}
+
+.copy-code-btn {
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  background: rgba(5, 8, 22, 0.65);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.copy-code-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.code-block-pre {
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #E2ECFF;
+}
+
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(0, 229, 255, 0.12);
+  color: var(--accent);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+}
+
+/* Syntax Tokens */
+.tok-kw { color: #56B6FF; font-weight: 600; }
+.tok-str { color: #00F5A0; }
+.tok-num { color: #FFB86C; }
+.tok-com { color: #6B7D99; font-style: italic; }
+.tok-tag { color: #00E5FF; }
+
+/* Message Meta & Copy */
+.message-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  padding: 0 4px;
+}
+
+.copy-msg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 5px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.copy-msg-btn:hover {
+  color: var(--accent);
+  background: rgba(0, 229, 255, 0.1);
+}
+
+.copy-msg-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Typing Indicator */
+.typing-bubble {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.typing-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.typing-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: bounceDot 1.2s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+.typing-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* Chat Input Dock */
+.chat-input-dock {
+  flex-shrink: 0;
+  padding: 10px 20px 14px;
+  background: linear-gradient(180deg, rgba(5, 8, 22, 0) 0%, rgba(5, 8, 22, 0.92) 30%);
+}
+
+.attachment-preview {
+  max-width: 900px;
+  margin: 0 auto 8px;
+}
+
+.attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(11, 18, 37, 0.95);
+  border: 1px solid var(--border-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+.attachment-chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+.remove-attachment-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.remove-attachment-btn:hover {
+  color: var(--danger);
+}
+
+.chat-input-form {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  background: rgba(11, 18, 37, 0.94);
+  border: 1px solid var(--border-cyan);
+  box-shadow: var(--glow-cyan);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chat-input-form:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.32);
+}
+
+.input-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.input-icon-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.input-icon-btn:hover {
+  color: var(--accent);
+  background: rgba(0, 229, 255, 0.1);
+  border-color: rgba(0, 229, 255, 0.25);
+}
+
+#messageInput {
+  flex: 1;
+  min-height: 24px;
+  max-height: 150px;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  padding: 7px 2px;
+}
+
+#messageInput::placeholder {
+  color: var(--text-muted);
+}
+
+.send-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: none;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #030611;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.35);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.send-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.send-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+.send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.input-meta-bar {
+  max-width: 900px;
+  margin: 7px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+
+/* Modals */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(5, 8, 22, 0.78);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(580px, 100%);
+  max-height: 86dvh;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-cyan);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), var(--glow-cyan);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fadeUp 0.24s ease;
+}
+
+.modal-card.modal-wide {
+  width: min(860px, 100%);
+}
+
+.modal-card.modal-small {
+  width: min(420px, 100%);
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-header h2 {
+  font-family: var(--font-tech);
+  font-size: 1.05rem;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+
+.modal-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cyber-input, .cyber-select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-cyan);
+  background: rgba(5, 8, 22, 0.85);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.cyber-select {
+  width: auto;
+  min-width: 150px;
+}
+
+.cyber-input:focus, .cyber-select:focus {
+  border-color: var(--accent);
+  box-shadow: var(--glow-cyan);
+}
+
+/* Knowledge Explorer */
+.knowledge-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.knowledge-cat-card {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(5, 8, 22, 0.65);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.knowledge-cat-title {
+  font-family: var(--font-tech);
+  font-size: 0.82rem;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+.knowledge-topic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.topic-pill {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(22, 119, 255, 0.35);
+  background: rgba(22, 119, 255, 0.14);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.topic-pill:hover {
+  border-color: var(--accent);
+  background: rgba(0, 229, 255, 0.18);
+  color: var(--accent);
+}
+
+/* About Modal */
+.about-identity-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.about-list {
+  margin-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #D7E5FF;
+}
+
+.architecture-note {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(22, 119, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+}
+
+.architecture-note h3 {
+  font-family: var(--font-tech);
+  font-size: 0.82rem;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+
+.architecture-note p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.about-credit-footer {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent);
+  padding-top: 6px;
+}
+
+/* Settings */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.setting-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: rgba(132, 147, 172, 0.25);
+  border-radius: 999px;
+  transition: 0.25s;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: var(--text-main);
+  border-radius: 50%;
+  transition: 0.25s;
+}
+
+.switch input:checked + .slider {
+  background: var(--primary);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(20px);
+  background: var(--accent);
+}
+
+.setting-actions, .dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.cyber-btn-primary, .cyber-btn-secondary, .cyber-btn-danger {
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.16s ease;
+}
+
+.cyber-btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #030611;
+}
+
+.cyber-btn-secondary {
+  background: rgba(22, 119, 255, 0.14);
+  border-color: rgba(0, 229, 255, 0.32);
+  color: var(--text-main);
+}
+
+.cyber-btn-danger {
+  background: rgba(255, 77, 109, 0.16);
+  border-color: rgba(255, 77, 109, 0.45);
+  color: #FF8FA3;
+}
+
+.cyber-btn-primary:hover, .cyber-btn-secondary:hover, .cyber-btn-danger:hover {
+  filter: brightness(1.12);
+}
+
+.dialog-message {
+  font-size: 0.9rem;
+  color: var(--text-main);
+  line-height: 1.5;
+}
+
+/* Toast Notifications */
+.toast-container {
+  position: fixed;
+  top: 76px;
+  right: 20px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(11, 18, 37, 0.95);
+  border: 1px solid var(--accent);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  box-shadow: var(--glow-cyan);
+  animation: fadeUp 0.22s ease;
+}
+
+/* Animations */
+@keyframes pulseGlow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.85); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bounceDot {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+  40% { transform: translateY(-5px); opacity: 1; }
+}
+
+@keyframes msgSlideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    margin-left: 0 !important;
+    transform: translateX(-100%);
+  }
+
+  .app-shell.sidebar-open-mobile .sidebar {
+    transform: translateX(0);
+  }
+
+  .app-shell.sidebar-open-mobile .sidebar-backdrop {
+    display: block;
+  }
+
+  .sidebar-close-btn {
+    display: grid;
+  }
+
+  .active-chat-title {
+    display: none;
+  }
+
+  .message-bubble-wrap {
+    max-width: 88%;
+  }
+}
+
+@media (max-width: 600px) {
+  .top-header {
+    padding: 0 12px;
+  }
+
+  .badge-local {
+    display: none;
+  }
+
+  .chat-viewport {
+    padding: 16px 12px;
+  }
+
+  .chat-input-dock {
+    padding: 8px 12px 12px;
+  }
+
+  .input-meta-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .recommendation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+  <!-- Animated Digital Particle Background -->
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+  <div class="cyber-grid-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi Utama">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="aokira-logo-svg">
+              <defs>
+                <linearGradient id="aokiraGrad1" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00E5FF" />
+                  <stop offset="100%" stop-color="#1677FF" />
+                </linearGradient>
+              </defs>
+              <polygon points="24,3 43,13.5 43,34.5 24,45 5,34.5 5,13.5" stroke="url(#aokiraGrad1)" stroke-width="2" fill="rgba(11,18,37,0.85)" />
+              <path d="M24 10L13.5 35H19L21.3 29H26.7L29 35H34.5L24 10Z" stroke="url(#aokiraGrad1)" stroke-width="2" fill="rgba(0,229,255,0.12)" stroke-linejoin="round" />
+              <path d="M22.4 25L24 19.5L25.6 25H22.4Z" fill="#00E5FF" />
+              <circle cx="24" cy="10" r="1.8" fill="#00E5FF" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">AOKIRA <span class="accent-cyan">AI</span></span>
+            <span class="brand-subtitle">CYBER ASSISTANT</span>
+          </div>
+        </div>
+
+        <button class="icon-btn sidebar-close-btn" id="sidebarCloseBtn" type="button" title="Tutup Sidebar" aria-label="Tutup Sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Futuristic Robot Core Card -->
+      <div class="robot-core-card">
+        <div class="robot-avatar-ring">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="robot-svg">
+            <rect x="8" y="10" width="24" height="20" rx="5" stroke="#00E5FF" stroke-width="1.8" fill="rgba(22,119,255,0.14)" />
+            <line x1="20" y1="4" x2="20" y2="10" stroke="#00E5FF" stroke-width="1.8" />
+            <circle cx="20" cy="4" r="2" fill="#00E5FF" />
+            <rect x="12.5" y="16" width="5" height="4" rx="1.5" fill="#00E5FF" />
+            <rect x="22.5" y="16" width="5" height="4" rx="1.5" fill="#00E5FF" />
+            <path d="M15 24.5H25" stroke="#1677FF" stroke-width="2" stroke-linecap="round" />
+            <rect x="4.5" y="16" width="3" height="8" rx="1.5" fill="#1677FF" />
+            <rect x="32.5" y="16" width="3" height="8" rx="1.5" fill="#1677FF" />
+          </svg>
+        </div>
+        <div class="robot-core-info">
+          <span class="robot-core-name">AOKIRA CORE v2.4</span>
+          <span class="robot-core-mode">Rule-Based Local Engine</span>
+        </div>
+      </div>
+
+      <!-- New Chat Button -->
+      <button class="new-chat-btn" id="newChatBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>New Chat</span>
+      </button>
+
+      <!-- Conversation History -->
+      <div class="history-section">
+        <div class="section-label-row">
+          <span class="section-label">RIWAYAT PERCAKAPAN</span>
+          <span class="history-count" id="historyCount">0</span>
+        </div>
+        <div class="history-list" id="historyList" role="list"></div>
+      </div>
+
+      <!-- Sidebar Navigation Menus -->
+      <nav class="sidebar-nav" aria-label="Menu Tambahan">
+        <button class="nav-menu-btn" id="exploreKnowledgeBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span>Explore Knowledge</span>
+        </button>
+
+        <button class="nav-menu-btn" id="aboutAokiraBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>About Aokira</span>
+        </button>
+
+        <button class="nav-menu-btn" id="settingsBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="dev-credit">Designed &amp; Developed by Firmansyah | AOKIRA AI</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-workspace">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="icon-btn sidebar-toggle-btn" id="sidebarToggleBtn" type="button" title="Buka/Tutup Sidebar" aria-label="Buka/Tutup Sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="header-logo">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="header-logo-svg" aria-hidden="true">
+              <path d="M18 4L6 30H11.5L14.2 23.8H21.8L24.5 30H30L18 4Z" stroke="#00E5FF" stroke-width="2" fill="rgba(22,119,255,0.18)" stroke-linejoin="round" />
+              <path d="M16 19.5L18 14L20 19.5H16Z" fill="#00E5FF" />
+            </svg>
+            <span class="header-brand">AOKIRA</span>
+          </div>
+
+          <div class="status-badges">
+            <span class="badge badge-online">
+              <span class="pulse-dot"></span>
+              ONLINE
+            </span>
+            <span class="badge badge-local">LOCAL ASSISTANT</span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <span class="active-chat-title" id="activeChatTitle">Percakapan Baru</span>
+
+          <button class="icon-btn" id="clearCurrentChatBtn" type="button" title="Hapus Percakapan Ini" aria-label="Hapus Percakapan Ini">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="themeToggleBtn" type="button" title="Ganti Tema Cyber" aria-label="Ganti Tema Cyber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="headerInfoBtn" type="button" title="Informasi Aokira" aria-label="Informasi Aokira">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Chat Area -->
+      <section class="chat-viewport" id="chatViewport" aria-live="polite">
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcomeScreen">
+          <div class="welcome-emblem">
+            <div class="emblem-ring"></div>
+            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="welcome-logo-svg">
+              <defs>
+                <linearGradient id="welcomeGrad" x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00E5FF" />
+                  <stop offset="100%" stop-color="#1677FF" />
+                </linearGradient>
+              </defs>
+              <polygon points="40,5 71,22.5 71,57.5 40,75 9,57.5 9,22.5" stroke="url(#welcomeGrad)" stroke-width="2.2" fill="rgba(11,18,37,0.9)" />
+              <path d="M40 16L22 58H30.5L34.5 48H45.5L49.5 58H58L40 16Z" stroke="url(#welcomeGrad)" stroke-width="2.4" fill="rgba(0,229,255,0.14)" stroke-linejoin="round" />
+              <path d="M36.5 41.5L40 31.5L43.5 41.5H36.5Z" fill="#00E5FF" />
+              <circle cx="40" cy="16" r="2.5" fill="#00E5FF" />
+            </svg>
+          </div>
+
+          <h1 class="welcome-title">HELLO, I'M AOKIRA</h1>
+          <p class="welcome-subtitle">Your Personal Technology Assistant</p>
+          <p class="welcome-prompt">Ready to learn something new?</p>
+
+          <div class="recommendation-grid" id="recommendationGrid">
+            <button class="rec-card" type="button" data-prompt="Jelaskan dasar konfigurasi MikroTik untuk pemula">
+              <span class="rec-badge">TKJ</span>
+              <span class="rec-title">1. Belajar MikroTik</span>
+              <span class="rec-desc">RouterOS, NAT, DHCP Server &amp; Gateway</span>
+            </button>
+            <button class="rec-card" type="button" data-prompt="Ajari saya dasar HTML dan CSS beserta contoh kodenya">
+              <span class="rec-badge">CODE</span>
+              <span class="rec-title">2. Belajar HTML &amp; CSS</span>
+              <span class="rec-desc">Struktur web semantik &amp; styling modern</span>
+            </button>
+            <button class="rec-card" type="button" data-prompt="Apa itu IP Address dan bagaimana cara kerja subnetting?">
+              <span class="rec-badge">NET</span>
+              <span class="rec-title">3. Memahami IP Address</span>
+              <span class="rec-desc">IPv4, kelas IP, subnet mask &amp; CIDR</span>
+            </button>
+            <button class="rec-card" type="button" data-prompt="Berikan panduan belajar Python dasar dan contoh kodenya">
+              <span class="rec-badge">DEV</span>
+              <span class="rec-title">4. Belajar Python</span>
+              <span class="rec-desc">Sintaks dasar, fungsi &amp; struktur data</span>
+            </button>
+            <button class="rec-card" type="button" data-prompt="Bagaimana langkah sistematis troubleshooting jaringan komputer?">
+              <span class="rec-badge">FIX</span>
+              <span class="rec-title">5. Troubleshooting Jaringan</span>
+              <span class="rec-desc">Ping, traceroute, cek kabel &amp; DNS</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div class="messages-container" id="messagesContainer"></div>
+      </section>
+
+      <!-- Input Dock -->
+      <footer class="chat-input-dock">
+        <div class="attachment-preview" id="attachmentPreview" hidden>
+          <div class="attachment-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span id="attachmentFileName">file.txt</span>
+            <button type="button" id="removeAttachmentBtn" class="remove-attachment-btn" title="Hapus lampiran" aria-label="Hapus lampiran">&times;</button>
+          </div>
+        </div>
+
+        <form class="chat-input-form" id="chatForm">
+          <input type="file" id="fileAttachmentInput" accept=".txt,.md,.js,.py,.html,.css,.sql,.json,.php,.log,.csv" hidden />
+          <button class="input-icon-btn" id="attachBtn" type="button" title="Lampirkan file teks/kode lokal" aria-label="Lampirkan file">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+            </svg>
+          </button>
+
+          <textarea
+            id="messageInput"
+            rows="1"
+            placeholder="Tanyakan sesuatu kepada Aokira..."
+            aria-label="Tanyakan sesuatu kepada Aokira"
+          ></textarea>
+
+          <button class="send-btn" id="sendBtn" type="submit" title="Kirim pesan (Enter)" aria-label="Kirim pesan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+
+        <div class="input-meta-bar">
+          <span>Enter untuk kirim &bull; Shift + Enter untuk baris baru &bull; Mode Offline / Local Engine</span>
+          <span class="meta-credit">Designed &amp; Developed by Firmansyah | AOKIRA AI</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Explore Knowledge Modal -->
+  <div class="modal-overlay" id="knowledgeModal" role="dialog" aria-modal="true" aria-labelledby="knowledgeModalTitle" hidden>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="knowledgeModalTitle">Explore Knowledge Base</h2>
+          <p class="modal-subtitle">Pilih topik dari database pengetahuan lokal Aokira untuk langsung dipelajari.</p>
+        </div>
+        <button class="icon-btn modal-close-btn" data-close-modal="knowledgeModal" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="knowledge-filter-bar">
+          <input type="text" id="knowledgeSearchInput" class="cyber-input" placeholder="Cari topik (misal: MikroTik, Subnetting, Python, SQL, Matematika)..." />
+        </div>
+        <div class="knowledge-categories-grid" id="knowledgeCategoriesGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Aokira Modal -->
+  <div class="modal-overlay" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="aboutModalTitle">About AOKIRA AI</h2>
+          <p class="modal-subtitle">Identitas &amp; Arsitektur Asisten Lokal</p>
+        </div>
+        <button class="icon-btn modal-close-btn" data-close-modal="aboutModal" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body about-body">
+        <div class="about-identity-box">
+          <p><strong>Haloo! Perkenalkan, aku Aokira! 👋</strong></p>
+          <p>Aku adalah asisten virtual yang diciptakan oleh <strong>Firmansyah</strong> untuk membantu pengguna dalam hampir semua hal, mulai dari pelajaran sekolah, teknologi, pekerjaan, hingga pengembangan keterampilan.</p>
+          <p>Aku memiliki spesialisasi dalam bidang:</p>
+          <ul class="about-list">
+            <li>TKJ (Teknik Komputer dan Jaringan).</li>
+            <li>Networking dan MikroTik.</li>
+            <li>Programming dan Coding.</li>
+            <li>Informatika dan teknologi komputer.</li>
+            <li>HTML, CSS, JavaScript, Python, dan SQL.</li>
+            <li>Database dan sistem informasi.</li>
+            <li>Troubleshooting komputer dan jaringan.</li>
+            <li>Matematika dan pelajaran sekolah.</li>
+            <li>Produktivitas dan pekerjaan.</li>
+          </ul>
+          <p>Aku dirancang untuk membantu pengguna belajar, memahami konsep, menyelesaikan persoalan, serta memberikan jawaban dengan penjelasan yang terstruktur.</p>
+          <p>Aku bukan hanya memberikan jawaban, tetapi juga membantu pengguna memahami bagaimana dan mengapa jawaban tersebut benar.</p>
+          <p class="accent-cyan"><strong>Yuk, mulai belajar bersama Aokira!</strong></p>
+        </div>
+
+        <div class="architecture-note">
+          <h3>Arsitektur Lokal (Tanpa API Key)</h3>
+          <p>AOKIRA AI berjalan 100% di sisi klien (browser) menggunakan JavaScript murni dengan rule-based engine, deteksi kata kunci, pencocokan pola, pengenalan intensi sederhana, konteks sesi, serta database pengetahuan lokal. Sistem ini tidak menggunakan API key maupun layanan AI eksternal.</p>
+        </div>
+
+        <div class="about-credit-footer">
+          Designed &amp; Developed by Firmansyah | AOKIRA AI
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle">Pengaturan Sistem</h2>
+          <p class="modal-subtitle">Sesuaikan tampilan dan penyimpanan lokal AOKIRA AI</p>
+        </div>
+        <button class="icon-btn modal-close-btn" data-close-modal="settingsModal" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="setting-row">
+          <div>
+            <strong>Partikel Digital Background</strong>
+            <p class="setting-desc">Animasi jaringan partikel neon di latar belakang</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingParticles" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Efek Cyber Glow</strong>
+            <p class="setting-desc">Pendaran neon cyan &amp; biru elektrik pada elemen UI</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingGlow" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <strong>Kecepatan Simulasi Typing</strong>
+            <p class="setting-desc">Durasi animasi berpikir sebelum jawaban tampil</p>
+          </div>
+          <select id="settingTypingSpeed" class="cyber-select">
+            <option value="fast">Cepat (350ms)</option>
+            <option value="normal" selected>Normal (700ms)</option>
+            <option value="instant">Instan (100ms)</option>
+          </select>
+        </div>
+
+        <div class="setting-actions">
+          <button type="button" class="cyber-btn-secondary" id="exportHistoryBtn">Ekspor Riwayat (JSON)</button>
+          <button type="button" class="cyber-btn-danger" id="clearAllHistoryBtn">Hapus Semua Riwayat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm / Rename Dialog Modal (Replaces native confirm/prompt) -->
+  <div class="modal-overlay" id="dialogModal" role="dialog" aria-modal="true" aria-labelledby="dialogModalTitle" hidden>
+    <div class="modal-card modal-small">
+      <div class="modal-header">
+        <h2 id="dialogModalTitle">Konfirmasi</h2>
+        <button class="icon-btn modal-close-btn" data-close-modal="dialogModal" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="dialogMessage" class="dialog-message"></p>
+        <input type="text" id="dialogInput" class="cyber-input" hidden />
+        <div class="dialog-actions">
+          <button type="button" class="cyber-btn-secondary" id="dialogCancelBtn">Batal</button>
+          <button type="button" class="cyber-btn-primary" id="dialogConfirmBtn">Konfirmasi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. CONSTANTS & MANDATORY IDENTITY
+     ========================================================================= */
+  const STORAGE_KEYS = {
+    CHATS: 'aokira_ai_chats_v1',
+    ACTIVE_ID: 'aokira_ai_active_chat_v1',
+    SETTINGS: 'aokira_ai_settings_v1',
+    THEME: 'aokira_ai_theme_v1'
+  };
+
+  const MANDATORY_OPENING = [
+    'Haloo! Perkenalkan aku Aokira. Aku adalah asisten virtual yang diciptakan oleh Firmansyah untuk membantu kamu dalam hampir semua hal, mulai dari pelajaran hingga pekerjaan.',
+    'Aku memiliki spesialisasi dalam bidang TKJ, coding, informatika, teknologi, dan berbagai bidang lainnya.',
+    'Aku dirancang untuk membantu kamu belajar sekaligus memberikan jawaban yang jelas, terstruktur, dan mudah dipahami.',
+    'Ada yang bisa aku bantu hari ini?'
+  ].join('\n\n');
+
+  const FULL_IDENTITY_TEXT = `Haloo! Perkenalkan, aku Aokira! 👋
+
+Aku adalah asisten virtual yang diciptakan oleh **Firmansyah** untuk membantu pengguna dalam hampir semua hal, mulai dari pelajaran sekolah, teknologi, pekerjaan, hingga pengembangan keterampilan.
+
+Aku memiliki spesialisasi dalam bidang:
+- TKJ (Teknik Komputer dan Jaringan).
+- Networking dan MikroTik.
+- Programming dan Coding.
+- Informatika dan teknologi komputer.
+- HTML, CSS, JavaScript, Python, dan SQL.
+- Database dan sistem informasi.
+- Troubleshooting komputer dan jaringan.
+- Matematika dan pelajaran sekolah.
+- Produktivitas dan pekerjaan.
+
+Aku dirancang untuk membantu pengguna belajar, memahami konsep, menyelesaikan persoalan, serta memberikan jawaban dengan penjelasan yang terstruktur.
+Aku bukan hanya memberikan jawaban, tetapi juga membantu pengguna memahami bagaimana dan mengapa jawaban tersebut benar.
+
+Yuk, mulai belajar bersama Aokira!`;
+
+  /* =========================================================================
+     2. LOCAL KNOWLEDGE BASE (CATEGORIES A - E)
+     ========================================================================= */
+  const KNOWLEDGE_BASE = [
+    // --- A. TKJ ---
+    {
+      id: 'tkj-jaringan',
+      category: 'A. TKJ',
+      title: 'Pengertian Jaringan Komputer',
+      keywords: ['jaringan komputer', 'pengertian jaringan', 'apa itu jaringan', 'lan', 'man', 'wan', 'topologi'],
+      patterns: [/pengertian\s+jaringan/i, /apa\s+itu\s+jaringan/i, /jenis\s+jaringan/i],
+      answer: `**Pengertian Jaringan Komputer**
+
+Jaringan komputer adalah sistem yang menghubungkan dua atau lebih perangkat komputasi (komputer, server, router, smartphone) agar dapat saling bertukar data, berbagi sumber daya (printer, file, internet), dan berkomunikasi melalui media kabel (UTP, fiber optik) maupun nirkabel (Wi-Fi).
+
+**Klasifikasi Berdasarkan Cakupan Area:**
+- **PAN (Personal Area Network):** Jarak sangat dekat (Bluetooth, hotspot HP).
+- **LAN (Local Area Network):** Satu ruangan, gedung, atau sekolah/kantor.
+- **MAN (Metropolitan Area Network):** Antar gedung dalam satu kota.
+- **WAN (Wide Area Network):** Antar kota, negara, hingga benua (contoh: Internet).
+
+**Mengapa Penting?**
+Tanpa jaringan komputer, setiap perangkat bekerja secara terisolasi. Dengan arsitektur jaringan yang baik, transfer informasi menjadi cepat, terpusat, dan efisien.`,
+      followUp: `**Detail Tambahan (Topologi Jaringan):**
+- **Star:** Semua client terhubung ke Switch pusat (paling umum di LAN modern).
+- **Mesh:** Setiap node saling terhubung untuk redundansi tinggi.
+- **Bus & Ring:** Topologi klasik berbasis satu jalur utama atau cincin.`
+    },
+    {
+      id: 'tkj-ip',
+      category: 'A. TKJ',
+      title: 'IP Address',
+      keywords: ['ip address', 'ipv4', 'ipv6', 'alamat ip', 'ip publik', 'ip privat', 'kelas ip'],
+      patterns: [/ip\s*address/i, /alamat\s+ip/i, /ipv4|ipv6/i],
+      answer: `**Memahami IP Address (Internet Protocol Address)**
+
+IP Address adalah alamat numerik unik yang diberikan kepada setiap perangkat di dalam jaringan komputer agar paket data dapat dikirim ke tujuan yang tepat.
+
+**1. IPv4 (32-bit):**
+Ditulis dalam 4 oktet desimal (0–255), contoh: \`192.168.1.10\`.
+- **Kelas A:** \`1.0.0.0 – 126.255.255.255\` (jaringan sangat besar).
+- **Kelas B:** \`128.0.0.0 – 191.255.255.255\` (skala menengah).
+- **Kelas C:** \`192.0.0.0 – 223.255.255.255\` (paling umum untuk LAN).
+
+**2. IP Privat vs IP Publik:**
+- **IP Privat** (dipakai di LAN): \`10.0.0.0/8\`, \`172.16.0.0/12\`, \`192.168.0.0/16\`.
+- **IP Publik:** Alamat yang dapat diakses langsung di internet dan diberikan oleh ISP.
+
+**3. IPv6 (128-bit):**
+Menggunakan format heksadesimal untuk mengatasi keterbatasan jumlah IPv4, contoh: \`2001:0db8:85a3::8a2e:0370:7334\`.`,
+      followUp: `**Contoh Struktur Oktet IPv4:**
+\`\`\`text
+IP Address  : 192.168.1.10
+Subnet Mask : 255.255.255.0  (/24)
+Network ID  : 192.168.1.0    (Identitas jaringan)
+Host Range  : 192.168.1.1 - 192.168.1.254
+Broadcast   : 192.168.1.255  (Kirim ke semua host)
+\`\`\``
+    },
+    {
+      id: 'tkj-subnetting',
+      category: 'A. TKJ',
+      title: 'Subnetting',
+      keywords: ['subnetting', 'subnet mask', 'cidr', 'prefix', 'network id', 'broadcast', 'vlsm'],
+      patterns: [/subnet/i, /cidr/i, /hitung\s+ip/i],
+      answer: `**Subnetting & Notasi CIDR**
+
+Subnetting adalah teknik memecah satu jaringan IP besar menjadi beberapa sub-jaringan (subnet) yang lebih kecil agar penggunaan IP efisien, lalu lintas broadcast berkurang, dan keamanan antar divisi lebih terjaga.
+
+**Rumus Dasar Subnetting IPv4 (untuk prefix \`/n\`):**
+1. **Bit Host ($h$):** $32 - n$
+2. **Jumlah Total IP:** $2^h$
+3. **Jumlah Host Valid:** $2^h - 2$ (dikurangi Network ID dan Broadcast)
+
+**Contoh Kasus \`192.168.10.0/26\`:**
+- Prefix \`/26\` berarti 26 bit bernilai 1, sisa bit host $h = 32 - 26 = 6$.
+- Subnet Mask: \`255.255.255.192\` (karena $256 - 64 = 192$).
+- Blok Subnet: $2^6 = 64$ alamat per subnet.
+- Host Valid per subnet: $64 - 2 = 62$ perangkat.
+
+**Daftar Subnet \`/26\` pada \`192.168.10.0\`:**
+- Subnet 1: \`192.168.10.0\` (Host \`.1 – .62\`, Broadcast \`.63\`)
+- Subnet 2: \`192.168.10.64\` (Host \`.65 – .126\`, Broadcast \`.127\`)`,
+      followUp: `**Referensi Cepat Prefix Populer:**
+- \`/24\` = 255.255.255.0 (254 host)
+- \`/25\` = 255.255.255.128 (126 host)
+- \`/26\` = 255.255.255.192 (62 host)
+- \`/27\` = 255.255.255.224 (30 host)
+- \`/30\` = 255.255.255.252 (2 host — ideal untuk link point-to-point antar router)`
+    },
+    {
+      id: 'tkj-routing',
+      category: 'A. TKJ',
+      title: 'Routing',
+      keywords: ['routing', 'router', 'static route', 'dynamic route', 'ospf', 'bgp', 'gateway'],
+      patterns: [/routing/i, /static\s+route/i, /dynamic\s+route/i],
+      answer: `**Konsep Routing pada Jaringan Komputer**
+
+Routing adalah proses menentukan jalur terbaik untuk mengirimkan paket data dari satu jaringan ke jaringan lain melalui perangkat **Router** (Layer 3 OSI).
+
+**Jenis-Jenis Routing:**
+1. **Static Routing:** Jalur ditentukan secara manual oleh administrator jaringan. Cocok untuk jaringan kecil dan stabil karena tidak membebani CPU router.
+2. **Dynamic Routing:** Router saling bertukar informasi rute secara otomatis menggunakan protokol seperti **RIP**, **OSPF**, atau **BGP**. Cocok untuk jaringan besar yang dinamis.
+
+**Contoh Static Route di MikroTik:**
+\`\`\`routeros
+/ip route add dst-address=192.168.20.0/24 gateway=10.10.10.2
+\`\`\`
+Perintah di atas memberi tahu router bahwa untuk menuju jaringan \`192.168.20.0/24\`, paket harus dikirim melalui gateway \`10.10.10.2\`.`,
+      followUp: `**Perbandingan Singkat Static vs Dynamic:**
+- **Static:** Kontrol penuh, aman, nol overhead protokol, tapi harus update manual jika topologi berubah.
+- **Dynamic (OSPF):** Otomatis mencari jalur alternatif jika ada link putus (failover), sangat baik untuk jaringan multi-cabang.`
+    },
+    {
+      id: 'tkj-switching',
+      category: 'A. TKJ',
+      title: 'Switching',
+      keywords: ['switching', 'switch', 'mac address', 'layer 2', 'manageable switch'],
+      patterns: [/switching/i, /apa\s+itu\s+switch/i],
+      answer: `**Switching dalam Jaringan LAN**
+
+Switching adalah proses penerusan frame data di dalam satu jaringan lokal (LAN) berdasarkan **MAC Address** (alamat fisik perangkat) pada **Layer 2 (Data Link)** model OSI.
+
+**Cara Kerja Switch:**
+1. **Learning:** Switch mencatat MAC Address pengirim beserta port asalnya ke dalam *MAC Address Table*.
+2. **Forwarding:** Jika MAC tujuan sudah ada di tabel, frame dikirim hanya ke port tujuan tersebut (bukan ke semua port seperti Hub).
+3. **Flooding:** Jika MAC tujuan belum dikenal, frame dikirim ke semua port kecuali port asal.
+
+**Keunggulan Switch dibanding Hub:**
+- Setiap port memiliki *collision domain* sendiri (Full Duplex).
+- Performa jauh lebih cepat dan minim tabrakan data.`,
+      followUp: `**Managed vs Unmanaged Switch:**
+- **Unmanaged:** Plug-and-play, tanpa konfigurasi.
+- **Managed Switch:** Mendukung VLAN, QoS, STP (Spanning Tree Protocol), dan Port Security.`
+    },
+    {
+      id: 'tkj-vlan',
+      category: 'A. TKJ',
+      title: 'VLAN',
+      keywords: ['vlan', 'virtual lan', 'trunk', 'access port', '802.1q'],
+      patterns: [/vlan/i, /802\.1q/i, /trunk/i],
+      answer: `**VLAN (Virtual Local Area Network)**
+
+VLAN adalah metode membagi satu switch fisik menjadi beberapa jaringan logis yang terisolasi. Perangkat di VLAN berbeda tidak dapat berkomunikasi langsung tanpa Router (Inter-VLAN Routing), meskipun berada pada switch yang sama.
+
+**Konsep Port VLAN:**
+- **Access Port:** Terhubung ke perangkat akhir (PC/Printer), hanya membawa 1 VLAN.
+- **Trunk Port (IEEE 802.1Q):** Menghubungkan antar Switch atau Switch ke Router, mampu membawa banyak VLAN sekaligus menggunakan *VLAN Tag*.
+
+**Contoh Konfigurasi VLAN di MikroTik (Bridge VLAN Filtering):**
+\`\`\`routeros
+/interface vlan add name=vlan10-lab vlan-id=10 interface=ether2
+/ip address add address=192.168.10.1/24 interface=vlan10-lab
+\`\`\``,
+      followUp: `**Manfaat Utama VLAN:**
+1. **Keamanan:** Memisahkan jaringan Tamu, Guru, dan Server.
+2. **Efisiensi:** Mengurangi broadcast storm di LAN besar.
+3. **Fleksibilitas:** Pengelompokan berdasarkan divisi, bukan lokasi kabel fisik.`
+    },
+    {
+      id: 'tkj-dns',
+      category: 'A. TKJ',
+      title: 'DNS',
+      keywords: ['dns', 'domain name system', 'nameserver', 'a record', 'cname', 'mx record'],
+      patterns: [/\bdns\b/i, /domain\s+name/i],
+      answer: `**DNS (Domain Name System)**
+
+DNS adalah sistem yang menerjemahkan nama domain yang mudah diingat manusia (misalnya \`google.com\`) menjadi IP Address yang dimengerti komputer (misalnya \`142.250.xxx.xxx\`).
+
+**Jenis Record DNS Penting:**
+- **A Record:** Menghubungkan domain ke IPv4.
+- **AAAA Record:** Menghubungkan domain ke IPv6.
+- **CNAME:** Alias dari satu domain ke domain lain.
+- **MX Record:** Menentukan server penerima email untuk domain tersebut.
+
+**Uji DNS dari Terminal / CMD:**
+\`\`\`bash
+nslookup openai.com
+ping -c 4 google.com
+\`\`\``,
+      followUp: `**DNS Publik yang Populer:**
+- **Cloudflare:** \`1.1.1.1\` & \`1.0.0.1\` (cepat dan fokus privasi)
+- **Google DNS:** \`8.8.8.8\` & \`8.8.4.4\`
+- **Quad9:** \`9.9.9.9\` (dengan proteksi malware dasar)`
+    },
+    {
+      id: 'tkj-dhcp',
+      category: 'A. TKJ',
+      title: 'DHCP',
+      keywords: ['dhcp', 'dora', 'dhcp server', 'dhcp client', 'ip otomatis', 'lease time'],
+      patterns: [/\bdhcp\b/i, /ip\s+otomatis/i],
+      answer: `**DHCP (Dynamic Host Configuration Protocol)**
+
+DHCP adalah protokol jaringan yang secara otomatis memberikan IP Address, Subnet Mask, Default Gateway, dan DNS Server kepada perangkat client agar administrator tidak perlu mengaturnya secara manual satu per satu.
+
+**Proses 4 Langkah DHCP (DORA):**
+1. **Discover:** Client mencari DHCP Server dengan paket broadcast.
+2. **Offer:** Server menawarkan satu IP yang tersedia dari *IP Pool*.
+3. **Request:** Client menyetujui dan meminta IP tersebut.
+4. **Acknowledge (ACK):** Server mengonfirmasi peminjaman IP beserta masa berlakunya (*Lease Time*).
+
+**Contoh Setup DHCP Server di MikroTik:**
+\`\`\`routeros
+/ip pool add name=pool_lan ranges=192.168.1.10-192.168.1.100
+/ip dhcp-server add name=dhcp_lan interface=ether2 address-pool=pool_lan disabled=no
+/ip dhcp-server network add address=192.168.1.0/24 gateway=192.168.1.1 dns-server=8.8.8.8
+\`\`\``,
+      followUp: `**Tips TKJ:** Gunakan *Static Lease* pada DHCP Server untuk perangkat penting seperti Printer Jaringan, CCTV, atau Server lokal agar IP-nya tidak berubah-ubah.`
+    },
+    {
+      id: 'tkj-firewall',
+      category: 'A. TKJ',
+      title: 'Firewall',
+      keywords: ['firewall', 'filter rules', 'nat', 'masquerade', 'blokir situs', 'port', 'iptables'],
+      patterns: [/firewall/i, /masquerade/i, /blokir\s+(ip|port|situs)/i],
+      answer: `**Firewall pada Jaringan Komputer**
+
+Firewall adalah sistem keamanan jaringan yang memantau dan mengontrol lalu lintas data masuk (*input*), keluar (*output*), dan yang melintas (*forward*) berdasarkan aturan keamanan (*rules*) tertentu.
+
+**3 Chain Utama di MikroTik Firewall Filter:**
+- **Input:** Paket yang ditujukan ke router itu sendiri (misal akses Winbox/SSH).
+- **Forward:** Paket yang melewati router dari client menuju internet atau antar subnet.
+- **Output:** Paket yang berasal dari router itu sendiri ke luar.
+
+**Contoh NAT Masquerade & Blokir Ping di MikroTik:**
+\`\`\`routeros
+# Berbagi koneksi internet (NAT)
+/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade
+
+# Blokir akses ping dari jaringan tertentu
+/ip firewall filter add chain=input protocol=icmp src-address=192.168.1.50 action=drop
+\`\`\``,
+      followUp: `**Prinsip Terbaik Firewall:** Terapkan aturan *Accept* untuk layanan yang dibutuhkan terlebih dahulu, lalu tutup celah berbahaya pada urutan paling bawah.`
+    },
+    {
+      id: 'tkj-mikrotik',
+      category: 'A. TKJ',
+      title: 'MikroTik',
+      keywords: ['mikrotik', 'routeros', 'winbox', 'hotspot', 'bandwidth', 'simple queue', 'konfigurasi mikrotik'],
+      patterns: [/mikrotik/i, /routeros/i, /winbox/i, /simple\s+queue/i],
+      answer: `**Dasar Konfigurasi MikroTik RouterOS**
+
+MikroTik adalah sistem operasi dan perangkat keras router populer di dunia TKJ untuk manajemen jaringan, routing, hotspot, firewall, dan pembagian bandwidth (QoS).
+
+**Langkah Konfigurasi Dasar Internet Gateway di MikroTik:**
+1. **IP Address:** Atur IP untuk \`ether1\` (WAN/ISP) dan \`ether2\` (LAN).
+2. **Gateway & DNS:** Tambahkan default route \`0.0.0.0/0\` dan DNS.
+3. **NAT Masquerade:** Agar client LAN bisa mengakses internet.
+4. **DHCP Server:** Agar client mendapat IP otomatis.
+5. **Simple Queue:** Membatasi kecepatan upload/download per user.
+
+**Skrip CLI RouterOS Lengkap (Dasar):**
+\`\`\`routeros
+# 1. Setting IP Address
+/ip address add address=192.168.1.1/24 interface=ether2
+/ip dhcp-client add interface=ether1 disabled=no
+
+# 2. Setting DNS & NAT
+/ip dns set servers=8.8.8.8,1.1.1.1 allow-remote-requests=yes
+/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade
+
+# 3. Limit Bandwidth Client (5 Mbps)
+/queue simple add name="Limit-PC1" target=192.168.1.10/32 max-limit=5M/5M
+\`\`\``,
+      followUp: `**Tips Keamanan MikroTik:**
+Selalu ubah password user \`admin\`, nonaktifkan service yang tidak dipakai (Telnet, FTP, API), dan ganti port default Winbox jika router terhubung ke IP Publik.`
+    },
+    {
+      id: 'tkj-osi',
+      category: 'A. TKJ',
+      title: 'OSI Layer',
+      keywords: ['osi layer', '7 layer', 'model osi', 'physical', 'data link', 'network', 'transport', 'application'],
+      patterns: [/osi\s*layer/i, /7\s+layer/i, /lapisan\s+osi/i],
+      answer: `**7 Lapisan Model OSI (Open Systems Interconnection)**
+
+Model OSI adalah standar konseptual yang membagi proses komunikasi jaringan menjadi 7 lapisan terstruktur dari atas ke bawah:
+
+7. **Application:** Antarmuka aplikasi pengguna (HTTP, FTP, SMTP, DNS).
+6. **Presentation:** Format data, enkripsi (SSL/TLS), dan kompresi.
+5. **Session:** Mengelola sesi komunikasi (membuka, menjaga, menutup sesi).
+4. **Transport:** Pengiriman data andal/cepat (TCP & UDP, Port).
+3. **Network:** Pengalamatan logis dan penentuan rute (IP Address, Router).
+2. **Data Link:** Pengalamatan fisik MAC Address & deteksi error frame (Switch).
+1. **Physical:** Sinyal listrik, cahaya, atau gelombang radio (Kabel UTP, Fiber, Wi-Fi).
+
+**Mengapa Harus Memahami OSI Layer?**
+Saat troubleshooting jaringan, kamu bisa melacak masalah dari Layer 1 (cek kabel/lampu indikator) naik ke Layer 3 (cek IP/ping) hingga Layer 7 (cek browser/aplikasi).`,
+      followUp: `**Cara Cepat Menghafal (Dari Layer 7 ke 1):** *Anak Pintar Selalu Tampak Nyaman Dengan Pelajaran* (Application, Presentation, Session, Transport, Network, Data Link, Physical).`
+    },
+    {
+      id: 'tkj-tcpip',
+      category: 'A. TKJ',
+      title: 'TCP/IP',
+      keywords: ['tcp/ip', 'tcp ip', 'tcp', 'udp', 'three way handshake', 'port'],
+      patterns: [/tcp\s*\/?\s*ip/i, /tcp\s+vs\s+udp/i],
+      answer: `**Model TCP/IP & Perbedaan TCP vs UDP**
+
+TCP/IP adalah protokol standar komunikasi internet yang terdiri dari 4 lapisan: **Network Access, Internet, Transport, dan Application**.
+
+**Perbandingan Protokol Transport:**
+- **TCP (Transmission Control Protocol):** Connection-oriented (memakai *Three-Way Handshake*: SYN, SYN-ACK, ACK). Menjamin data sampai utuh dan berurutan. Dipakai untuk Web (HTTP/HTTPS), Email, dan Transfer File.
+- **UDP (User Datagram Protocol):** Connectionless, lebih cepat dengan latency rendah tanpa pengecekan ulang paket hilang. Dipakai untuk Video Call, Streaming, Game Online, dan DNS query.`,
+      followUp: `**Port TCP/UDP yang Wajib Hafal:**
+- \`22\` SSH | \`53\` DNS | \`80\` HTTP | \`443\` HTTPS | \`3306\` MySQL`
+    },
+    {
+      id: 'tkj-troubleshooting',
+      category: 'A. TKJ',
+      title: 'Troubleshooting Jaringan',
+      keywords: ['troubleshooting', 'jaringan error', 'tidak bisa internet', 'ping', 'tracert', 'traceroute', 'rto', 'request timed out'],
+      patterns: [/troubleshooting/i, /jaringan\s+(rusak|error|putus|lambat)/i, /tidak\s+bisa\s+internet/i],
+      answer: `**Langkah Sistematis Troubleshooting Jaringan Komputer**
+
+Gunakan pendekatan bertahap dari lapisan fisik hingga aplikasi agar akar masalah cepat ditemukan:
+
+1. **Cek Lapisan Fisik (Layer 1):** Pastikan kabel LAN terpasang rapat, lampu indikator NIC/Switch menyala, atau Wi-Fi terhubung ke SSID yang benar.
+2. **Cek Konfigurasi IP (Layer 3):** Jalankan \`ipconfig\` (Windows) atau \`ip a\` (Linux/Mac). Pastikan IP bukan \`169.254.x.x\` (APIPA — tanda gagal mendapat DHCP).
+3. **Tes Loopback & Gateway:**
+   - \`ping 127.0.0.1\` (uji kartu jaringan lokal).
+   - \`ping 192.168.1.1\` (uji koneksi ke router/gateway).
+4. **Tes Koneksi Internet & DNS:**
+   - \`ping 8.8.8.8\` -> Jika berhasil tapi buka web gagal, masalahnya ada di **DNS**.
+   - \`ping google.com\` -> Jika berhasil, koneksi dan DNS normal.
+5. **Lacak Jalur Paket:** Gunakan \`tracert 8.8.8.8\` (Windows) atau \`traceroute 8.8.8.8\` (Linux) untuk melihat di hop mana paket berhenti.
+
+\`\`\`bash
+# Perintah diagnostik cepat di Windows
+ipconfig /all
+ipconfig /flushdns
+ping -t 8.8.8.8
+\`\`\``,
+      followUp: `**Arti Pesan Ping Umum:**
+- **Reply from...** = Koneksi normal.
+- **Request Timed Out (RTO)** = Paket tidak mendapat balasan (bisa karena firewall atau perangkat tujuan mati).
+- **Destination Host Unreachable** = Router/perangkat tidak menemukan jalur ke tujuan.`
+    },
+
+    // --- B. PROGRAMMING ---
+    {
+      id: 'prog-html',
+      category: 'B. PROGRAMMING',
+      title: 'HTML',
+      keywords: ['html', 'html5', 'tag html', 'semantik', 'membuat website'],
+      patterns: [/\bhtml\b/i, /tag\s+html/i],
+      answer: `**HTML (HyperText Markup Language)**
+
+HTML adalah bahasa markup standar untuk membangun struktur halaman web. HTML menggunakan *tag* semantik agar browser dan mesin pencari memahami makna setiap bagian halaman.
+
+**Contoh Struktur Dasar HTML5:**
+\`\`\`html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Halaman Pertama</title>
+</head>
+<body>
+  <header>
+    <h1>Selamat Datang di Web Saya</h1>
+  </header>
+  <main>
+    <p>Ini adalah paragraf konten utama menggunakan HTML5.</p>
+    <button type="button">Klik Saya</button>
+  </main>
+</body>
+</html>
+\`\`\``,
+      followUp: `**Tag Semantik Penting:** Gunakan \`<header>\`, \`<nav>\`, \`<main>\`, \`<section>\`, \`<article>\`, dan \`<footer>\` alih-alih menumpuk \`<div>\` untuk segalanya.`
+    },
+    {
+      id: 'prog-css',
+      category: 'B. PROGRAMMING',
+      title: 'CSS',
+      keywords: ['css', 'flexbox', 'grid', 'styling', 'responsive', 'warna css'],
+      patterns: [/\bcss\b/i, /flexbox/i, /css\s+grid/i],
+      answer: `**CSS (Cascading Style Sheets)**
+
+CSS berfungsi mengatur tampilan visual elemen HTML, mulai dari warna, tipografi, tata letak (*layout*), hingga animasi dan desain responsif.
+
+**Contoh Flexbox & Styling Modern:**
+\`\`\`css
+.card-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background-color: #0B1225;
+}
+
+.card {
+  background: #050816;
+  color: #F4F7FF;
+  border: 1px solid #00E5FF;
+  border-radius: 12px;
+  padding: 16px;
+}
+\`\`\``,
+      followUp: `**Kapan Pakai Flexbox vs Grid?**
+- **Flexbox:** Ideal untuk tata letak 1 dimensi (baris atau kolom, seperti navbar dan tombol).
+- **CSS Grid:** Ideal untuk tata letak 2 dimensi (baris dan kolom sekaligus, seperti galeri atau dashboard).`
+    },
+    {
+      id: 'prog-js',
+      category: 'B. PROGRAMMING',
+      title: 'JavaScript',
+      keywords: ['javascript', 'js', 'dom', 'function', 'array', 'async', 'event listener'],
+      patterns: [/javascript/i, /\bjs\b/i, /dom\s+manipulation/i],
+      answer: `**JavaScript (Bahasa Pemrograman Web Interaktif)**
+
+JavaScript membuat halaman web menjadi interaktif: memproses input pengguna, memanipulasi elemen DOM, memvalidasi form, hingga mengelola data di browser.
+
+**Contoh Manipulasi DOM & Event Listener:**
+\`\`\`javascript
+const tombol = document.querySelector('#btnHalo');
+const output = document.querySelector('#hasil');
+
+tombol.addEventListener('click', () => {
+  const waktu = new Date().toLocaleTimeString('id-ID');
+  output.textContent = \`Halo! Tombol ditekan pada pukul \${waktu}\`;
+});
+\`\`\``,
+      followUp: `**Konsep Dasar Wajib Dikuasai di JS:**
+1. Variabel (\`const\` dan \`let\`).
+2. Fungsi & Arrow Function.
+3. Array methods (\`map\`, \`filter\`, \`find\`).
+4. Event handling & DOM manipulation.`
+    },
+    {
+      id: 'prog-python',
+      category: 'B. PROGRAMMING',
+      title: 'Python',
+      keywords: ['python', 'py', 'def', 'list', 'dictionary', 'loop python', 'belajar python'],
+      patterns: [/python/i],
+      answer: `**Python — Bahasa Pemrograman yang Bersih & Serbaguna**
+
+Python sangat populer untuk pemula, otomasi sistem, pengolahan data, web backend, hingga komputasi ilmiah karena sintaksnya mudah dibaca seperti bahasa manusia.
+
+**Contoh Program Python (Fungsi, List, dan Perulangan):**
+\`\`\`python
+def hitung_rata_rata(nilai_list):
+    total = sum(nilai_list)
+    return total / len(nilai_list)
+
+daftar_nilai = [85, 90, 78, 92]
+rata = hitung_rata_rata(daftar_nilai)
+
+print(f"Rata-rata nilai: {rata:.2f}")
+if rata >= 80:
+    print("Status: Lulus dengan sangat baik!")
+\`\`\``,
+      followUp: `**Mengapa Indentasi Penting di Python?**
+Python tidak memakai tanda kurung kurawal \`{}\` untuk blok kode, melainkan menggunakan spasi (umumnya 4 spasi) untuk menentukan cakupan fungsi, \`if\`, dan loop.`
+    },
+    {
+      id: 'prog-php',
+      category: 'B. PROGRAMMING',
+      title: 'PHP',
+      keywords: ['php', 'laravel', 'server side', 'pdo', 'mysqli'],
+      patterns: [/\bphp\b/i, /laravel/i],
+      answer: `**PHP (Hypertext Preprocessor)**
+
+PHP adalah bahasa pemrograman *server-side* yang banyak digunakan untuk membangun aplikasi web dinamis dan terhubung dengan database seperti MySQL.
+
+**Contoh Dasar PHP & Koneksi Database Aman (PDO):**
+\`\`\`php
+<?php
+$nama = htmlspecialchars($_POST['nama'] ?? 'Tamu');
+echo "Halo, " . $nama . "! Selamat datang.";
+
+// Contoh query aman menggunakan Prepared Statement
+$stmt = $pdo->prepare("SELECT id, nama FROM siswa WHERE kelas = ?");
+$stmt->execute(['XI-TKJ']);
+$hasil = $stmt->fetchAll();
+?>
+\`\`\``,
+      followUp: `**Praktik Terbaik PHP:** Selalu gunakan *Prepared Statements* (PDO/MySQLi) untuk mencegah serangan *SQL Injection* dan \`htmlspecialchars()\` untuk mencegah *XSS*.`
+    },
+    {
+      id: 'prog-sql',
+      category: 'B. PROGRAMMING',
+      title: 'SQL',
+      keywords: ['sql', 'mysql', 'postgresql', 'select', 'insert', 'update', 'delete', 'join', 'query'],
+      patterns: [/\bsql\b/i, /mysql/i, /select\s+\*/i, /inner\s+join/i],
+      answer: `**SQL (Structured Query Language)**
+
+SQL adalah bahasa standar untuk mengelola, mengambil, menambah, mengubah, dan menghapus data di dalam *Relational Database Management System* (RDBMS) seperti MySQL, PostgreSQL, atau SQLite.
+
+**Contoh Perintah CRUD & JOIN:**
+\`\`\`sql
+-- Mengambil data siswa dengan nilai di atas 80
+SELECT s.nama, s.kelas, n.skor
+FROM siswa s
+INNER JOIN nilai n ON s.id = n.siswa_id
+WHERE n.skor >= 80
+ORDER BY n.skor DESC;
+
+-- Menambah data baru
+INSERT INTO siswa (nama, kelas) VALUES ('Budi Santoso', 'XII TKJ 1');
+\`\`\``,
+      followUp: `**4 Kategori Perintah SQL:**
+- **DDL:** \`CREATE\`, \`ALTER\`, \`DROP\` (struktur tabel).
+- **DML:** \`SELECT\`, \`INSERT\`, \`UPDATE\`, \`DELETE\` (isi data).
+- **DCL:** \`GRANT\`, \`REVOKE\` (hak akses).`
+    },
+    {
+      id: 'prog-algoritma',
+      category: 'B. PROGRAMMING',
+      title: 'Algoritma',
+      keywords: ['algoritma', 'flowchart', 'pseudocode', 'sorting', 'searching', 'big o'],
+      patterns: [/algoritma/i, /flowchart/i, /pseudocode/i],
+      answer: `**Algoritma Pemrograman**
+
+Algoritma adalah urutan langkah-langkah logis, terstruktur, dan terbatas untuk menyelesaikan suatu masalah.
+
+**3 Struktur Dasar Algoritma:**
+1. **Sekuensial (Runtunan):** Langkah dijalankan berurutan dari atas ke bawah.
+2. **Percabangan (Selection):** Pengambilan keputusan (\`if - else\`).
+3. **Perulangan (Looping):** Menjalankan aksi berulang kali selama kondisi terpenuhi (\`for\`, \`while\`).
+
+**Contoh Algoritma Pencarian Nilai Terbesar (Pseudocode):**
+\`\`\`text
+MULAI
+  SET maks = data[0]
+  UNTUK setiap angka dalam data:
+    JIKA angka > maks MAKA
+      SET maks = angka
+  TAMPILKAN maks
+SELESAI
+\`\`\``,
+      followUp: `**Tips Belajar Algoritma:** Sebelum langsung menulis kode, biasakan menulis alur logika (pseudocode atau flowchart) agar struktur program tidak berantakan.`
+    },
+    {
+      id: 'prog-struktur-data',
+      category: 'B. PROGRAMMING',
+      title: 'Struktur Data',
+      keywords: ['struktur data', 'array', 'stack', 'queue', 'linked list', 'tree', 'hash map'],
+      patterns: [/struktur\s+data/i, /stack\s+dan\s+queue/i, /linked\s+list/i],
+      answer: `**Struktur Data Dasar**
+
+Struktur data adalah cara mengorganisasi dan menyimpan data di memori agar dapat diakses dan dimodifikasi secara efisien.
+
+**Struktur Data yang Paling Sering Digunakan:**
+- **Array / List:** Kumpulan elemen berurutan yang diakses lewat indeks (\`arr[0]\`).
+- **Stack (Tumpukan):** Prinsip **LIFO** (*Last In, First Out*), seperti tumpukan piring (contoh: fitur Undo).
+- **Queue (Antrean):** Prinsip **FIFO** (*First In, First Out*), seperti antrean kasir (contoh: antrean cetak printer).
+- **Hash Map / Dictionary:** Penyimpanan pasangan *key-value* dengan pencarian super cepat $O(1)$.
+- **Tree & Graph:** Struktur hierarki (folder sistem) dan jaringan (peta rute).`,
+      followUp: `**Contoh Stack di JavaScript:** \`stack.push(item)\` untuk menambah ke atas, dan \`stack.pop()\` untuk mengambil elemen paling atas.`
+    },
+    {
+      id: 'prog-debugging',
+      category: 'B. PROGRAMMING',
+      title: 'Debugging',
+      keywords: ['debugging', 'debug', 'bug', 'error kode', 'syntax error', 'logic error', 'console.log'],
+      patterns: [/debug/i, /cara\s+mengatasi\s+error/i, /syntax\s+error/i],
+      answer: `**Teknik Debugging yang Efektif**
+
+Debugging adalah proses menemukan, menganalisis, dan memperbaiki kesalahan (*bug*) pada program.
+
+**Jenis Error yang Umum Terjadi:**
+1. **Syntax Error:** Kesalahan penulisan aturan bahasa (kurung kurang, salah ketik keyword).
+2. **Runtime Error:** Program berhenti saat dijalankan (misal membagi dengan nol atau mengakses variabel \`null\`).
+3. **Logic Error:** Program berjalan tanpa pesan error, tetapi hasil keluarannya salah.
+
+**Langkah Sistematis Debugging:**
+- Baca pesan error dan nomor barisnya (*stack trace*) dengan teliti.
+- Cetak nilai variabel di titik-titik penting (\`console.log\`, \`print\`, atau *breakpoint* di DevTools).
+- Uji dengan skenario input terkecil untuk mengisolasi bagian yang bermasalah.`,
+      followUp: `Jika kamu punya potongan kode yang error, kamu bisa menempelkannya di sini atau melampirkan file-nya agar kita periksa alurnya bersama.`
+    },
+
+    // --- C. INFORMATIKA ---
+    {
+      id: 'inf-os',
+      category: 'C. INFORMATIKA',
+      title: 'Sistem Operasi',
+      keywords: ['sistem operasi', 'operating system', 'windows', 'linux', 'kernel', 'manajemen memori'],
+      patterns: [/sistem\s+operasi/i, /operating\s+system/i, /\bkernel\b/i],
+      answer: `**Sistem Operasi (Operating System / OS)**
+
+Sistem operasi adalah perangkat lunak inti yang mengelola perangkat keras (*hardware*) komputer dan menyediakan layanan dasar bagi aplikasi pengguna. Contohnya: **Linux**, **Windows**, **macOS**, dan **Android**.
+
+**Fungsi Utama Sistem Operasi:**
+- **Manajemen Proses:** Mengatur penjadwalan CPU agar banyak aplikasi bisa berjalan bersamaan (*multitasking*).
+- **Manajemen Memori:** Mengalokasikan RAM ke setiap program yang aktif.
+- **Manajemen File:** Mengatur penyimpanan data pada SSD/HDD (NTFS, ext4, APFS).
+- **Antarmuka:** Menyediakan CLI (Command Line) maupun GUI (Graphical User Interface).`,
+      followUp: `**Peran Kernel:** Kernel adalah inti terdalam dari OS yang menjembatani komunikasi langsung antara software dan hardware.`
+    },
+    {
+      id: 'inf-hw-sw',
+      category: 'C. INFORMATIKA',
+      title: 'Hardware dan Software',
+      keywords: ['hardware', 'software', 'perangkat keras', 'perangkat lunak', 'cpu', 'ram', 'ssd'],
+      patterns: [/hardware\s+(dan|&|vs)\s+software/i, /perangkat\s+(keras|lunak)/i],
+      answer: `**Hardware dan Software dalam Sistem Komputer**
+
+Sistem komputer bekerja melalui kolaborasi tiga elemen: **Hardware**, **Software**, dan **Brainware** (pengguna).
+
+**1. Hardware (Perangkat Keras):** Komponen fisik yang bisa disentuh.
+- *Input:* Keyboard, Mouse, Scanner.
+- *Process:* CPU (Processor), GPU, Motherboard, RAM (memori sementara).
+- *Storage:* SSD, HDD (penyimpanan permanen).
+- *Output:* Monitor, Printer, Speaker.
+
+**2. Software (Perangkat Lunak):** Kumpulan instruksi digital/program.
+- *System Software:* OS dan Driver perangkat.
+- *Application Software:* Browser, Code Editor, Office.`,
+      followUp: `**Analogi Sederhana:** Hardware adalah tubuh fisik komputer, sedangkan Software adalah pikiran dan instruksi yang menggerakkan tubuh tersebut.`
+    },
+    {
+      id: 'inf-db',
+      category: 'C. INFORMATIKA',
+      title: 'Database',
+      keywords: ['database', 'basis data', 'rdbms', 'nosql', 'primary key', 'foreign key', 'erd'],
+      patterns: [/database/i, /basis\s+data/i, /primary\s+key/i],
+      answer: `**Database (Basis Data)**
+
+Database adalah kumpulan data yang terorganisasi secara sistematis agar mudah disimpan, dicari, diperbarui, dan diamankan.
+
+**2 Jenis Utama Database:**
+1. **Relasional (SQL):** Data disimpan dalam bentuk tabel (baris & kolom) yang saling terhubung menggunakan **Primary Key** (identitas unik) dan **Foreign Key** (penghubung antar tabel). Contoh: MySQL, PostgreSQL.
+2. **Non-Relasional (NoSQL):** Data disimpan dalam format dokumen JSON, key-value, atau graph. Cocok untuk data fleksibel berskala besar. Contoh: MongoDB, Redis.`,
+      followUp: `**Mengapa Normalisasi Database Penting?**
+Normalisasi mencegah duplikasi data (*redundancy*) dan menjaga konsistensi saat data diubah.`
+    },
+    {
+      id: 'inf-security',
+      category: 'C. INFORMATIKA',
+      title: 'Keamanan Informasi',
+      keywords: ['keamanan informasi', 'cyber security', 'cia triad', 'enkripsi', 'phishing', 'malware', '2fa'],
+      patterns: [/keamanan\s+(informasi|siber|data)/i, /cyber\s*security/i, /cia\s+triad/i],
+      answer: `**Keamanan Informasi (Information Security)**
+
+Keamanan informasi bertujuan melindungi data dari akses tidak sah, perubahan ilegal, atau kerusakan. Fondasinya dikenal sebagai **CIA Triad**:
+
+1. **Confidentiality (Kerahasiaan):** Data hanya boleh diakses oleh pihak berwenang (menggunakan enkripsi, password kuat, 2FA).
+2. **Integrity (Integritas):** Data tetap akurat dan tidak dimodifikasi tanpa izin (menggunakan hashing SHA-256).
+3. **Availability (Ketersediaan):** Sistem dan data tetap dapat diakses saat dibutuhkan (mitigasi DDoS, backup berkala).
+
+**Ancaman Umum:** Phishing (penipuan tautan palsu), Malware/Ransomware, dan Weak Password.`,
+      followUp: `**Kebiasaan Keamanan Dasar:** Aktifkan *Two-Factor Authentication (2FA)*, jangan memakai password yang sama di banyak situs, dan selalu perbarui sistem operasi.`
+    },
+    {
+      id: 'inf-cloud',
+      category: 'C. INFORMATIKA',
+      title: 'Cloud Computing',
+      keywords: ['cloud computing', 'komputasi awan', 'iaas', 'paas', 'saas'],
+      patterns: [/cloud\s+computing/i, /komputasi\s+awan/i, /iaas|paas|saas/i],
+      answer: `**Cloud Computing (Komputasi Awan)**
+
+Cloud Computing adalah penyediaan sumber daya komputasi (server, penyimpanan, database, jaringan, software) melalui internet secara *on-demand* tanpa harus membeli dan merawat server fisik sendiri.
+
+**3 Model Layanan Cloud:**
+- **IaaS (Infrastructure as a Service):** Menyewa infrastruktur dasar seperti VM, storage, dan jaringan (contoh: VPS, AWS EC2).
+- **PaaS (Platform as a Service):** Menyewa lingkungan siap pakai untuk menjalankan aplikasi/kode tanpa mengurus OS (contoh: Vercel, Heroku).
+- **SaaS (Software as a Service):** Menggunakan aplikasi jadi langsung lewat browser (contoh: Google Docs, Gmail).`,
+      followUp: `**Keuntungan Cloud:** Skalabilitas cepat (bisa tambah RAM/CPU dalam hitungan menit) dan sistem bayar sesuai pemakaian.`
+    },
+    {
+      id: 'inf-ai',
+      category: 'C. INFORMATIKA',
+      title: 'Artificial Intelligence',
+      keywords: ['artificial intelligence', 'kecerdasan buatan', 'machine learning', 'deep learning', 'ai lokal'],
+      patterns: [/artificial\s+intelligence/i, /kecerdasan\s+buatan/i, /machine\s+learning/i],
+      answer: `**Artificial Intelligence (AI) & Konsep Sistem Lokal**
+
+Artificial Intelligence adalah cabang ilmu komputer yang mempelajari cara membuat sistem mampu meniru kemampuan kognitif seperti pengenalan pola, pengambilan keputusan, dan pemrosesan bahasa.
+
+**Tingkatan Teknologi:**
+- **Rule-Based System:** Bekerja berdasarkan aturan logika (*if-then*), pencocokan pola, dan basis pengetahuan terstruktur (seperti yang digunakan oleh AOKIRA AI lokal ini).
+- **Machine Learning (ML):** Sistem belajar pola dari data latih (*training data*) secara statistik.
+- **Deep Learning:** Menggunakan jaringan saraf tiruan (*neural networks*) berlapis-lapis untuk memproses gambar, suara, dan teks kompleks.
+
+*Catatan Transparansi:* AOKIRA AI berjalan menggunakan **rule-based engine dan database pengetahuan lokal JavaScript**, bukan model AI berbasis cloud atau API eksternal.`,
+      followUp: `Dengan memahami perbedaan *Rule-Based* vs *Machine Learning*, kamu bisa memilih teknologi yang tepat sesuai kebutuhan aplikasi.`
+    },
+
+    // --- D. PELAJARAN ---
+    {
+      id: 'pel-matematika',
+      category: 'D. PELAJARAN',
+      title: 'Matematika',
+      keywords: ['matematika', 'aljabar', 'persamaan', 'pythagoras', 'luas', 'persentase', 'aritmatika'],
+      patterns: [/matematika/i, /pythagoras/i, /persamaan\s+linear/i],
+      answer: `**Matematika — Konsep Aljabar & Geometri Dasar**
+
+Matematika melatih cara berpikir logis, terstruktur, dan pemecahan masalah kuantitatif.
+
+**Contoh Konsep Populer:**
+1. **Teorema Pythagoras (Segitiga Siku-Siku):**
+   $$a^2 + b^2 = c^2$$
+   Jika sisi tegak $a = 3$ cm dan alas $b = 4$ cm, maka sisi miring $c = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5$ cm.
+2. **Persamaan Linear Satu Variabel:**
+   $2x + 6 = 14 \\Rightarrow 2x = 8 \\Rightarrow x = 4$.
+
+*Tips:* Kamu juga bisa mengetik soal hitungan sederhana seperti \`hitung 25 * 4 + 15\` untuk Aokira bantu kalkulasi langsung!`,
+      followUp: `Kunci memahami matematika bukan menghafal rumus, melainkan mengerti dari mana rumus itu berasal dan kapan harus memakainya.`
+    },
+    {
+      id: 'pel-fisika',
+      category: 'D. PELAJARAN',
+      title: 'Fisika',
+      keywords: ['fisika', 'kecepatan', 'gaya', 'hukum newton', 'ohm', 'listrik', 'energi'],
+      patterns: [/fisika/i, /hukum\s+(newton|ohm)/i],
+      answer: `**Fisika — Hukum Dasar Gerak & Kelistrikan**
+
+Fisika mempelajari sifat materi, energi, dan interaksi di alam semesta menggunakan hukum-hukum terukur.
+
+**Rumus Penting yang Sering Dipakai:**
+- **Gerak Lurus Beraturan (GLB):** $v = \\frac{s}{t}$ (Kecepatan = Jarak / Waktu).
+- **Hukum II Newton:** $F = m \\times a$ (Gaya = Massa $\\times$ Percepatan).
+- **Hukum Ohm (Sangat berguna di TKJ/Elektronika):**
+  $V = I \\times R$ (Tegangan = Arus $\\times$ Hambatan).`,
+      followUp: `**Contoh Hukum Ohm:** Jika tegangan 12V mengalir pada hambatan 4 Ohm, maka arus listriknya adalah $I = 12 / 4 = 3$ Ampere.`
+    },
+    {
+      id: 'pel-bindo',
+      category: 'D. PELAJARAN',
+      title: 'Bahasa Indonesia',
+      keywords: ['bahasa indonesia', 'eyd', 'puebi', 'kalimat efektif', 'paragraf', 'ide pokok'],
+      patterns: [/bahasa\s+indonesia/i, /kalimat\s+efektif/i, /ide\s+pokok/i],
+      answer: `**Bahasa Indonesia — Kalimat Efektif & Paragraf**
+
+Penulisan yang baik membuat gagasan tersampaikan dengan jelas, logis, dan bebas ambiguitas.
+
+**Syarat Kalimat Efektif:**
+1. **Struktur Jelas:** Minimal memiliki Subjek (S) dan Predikat (P).
+2. **Hemat Kata:** Hindari pengulangan makna, misal "agar supaya" atau "para hadirin sekalian".
+3. **Ejaan Baku:** Gunakan kata baku sesuai KBBI (misal: *aktivitas*, *sistem*, *analisis*, bukan *aktifitas*, *sistim*, *analisa*).
+
+**Menentukan Ide Pokok:**
+Baca kalimat pertama (*deduktif*) atau kalimat terakhir (*induktif*) pada paragraf untuk menemukan gagasan utamanya.`,
+      followUp: `Jika kamu ingin menyusun teks presentasi atau laporan sekolah, tuliskan poin-poinnya agar kita rapikan bersama.`
+    },
+    {
+      id: 'pel-binggris',
+      category: 'D. PELAJARAN',
+      title: 'Bahasa Inggris',
+      keywords: ['bahasa inggris', 'english', 'tenses', 'grammar', 'simple present', 'vocabulary'],
+      patterns: [/bahasa\s+inggris/i, /tenses/i, /simple\s+present/i],
+      answer: `**Bahasa Inggris — Dasar Tenses Penting**
+
+Dalam dunia teknologi dan coding, penguasaan Bahasa Inggris sangat membantu saat membaca dokumentasi resmi.
+
+**3 Tenses Paling Dasar:**
+- **Simple Present Tense** (Kebiasaan / fakta umum):
+  *Rumus:* \`Subject + Verb 1 (s/es)\` -> *"She writes clean code every day."*
+- **Simple Past Tense** (Kejadian lampau):
+  *Rumus:* \`Subject + Verb 2\` -> *"We configured the router yesterday."*
+- **Simple Future Tense** (Rencana masa depan):
+  *Rumus:* \`Subject + will + Verb 1\` -> *"I will learn Python tomorrow."*`,
+      followUp: `**Tips Belajar Cepat:** Biasakan membaca pesan error aplikasi dan dokumentasi teknis dalam Bahasa Inggris sambil mencatat kosakata baru.`
+    },
+    {
+      id: 'pel-logika',
+      category: 'D. PELAJARAN',
+      title: 'Logika dan Penalaran',
+      keywords: ['logika', 'penalaran', 'silogisme', 'gerbang logika', 'and or not', 'boolean'],
+      patterns: [/logika/i, /penalaran/i, /gerbang\s+logika/i, /silogisme/i],
+      answer: `**Logika dan Penalaran (Boolean & Deduktif)**
+
+Logika adalah dasar dari pemrograman, matematika, dan pengambilan keputusan yang objektif.
+
+**1. Logika Boolean (Dasar Coding & Elektronika Digital):**
+- **AND (\`&&\`):** Bernilai \`TRUE\` hanya jika **semua** kondisi benar.
+- **OR (\`||\`):** Bernilai \`TRUE\` jika **salah satu** kondisi benar.
+- **NOT (\`!\`):** Membalikkan nilai (\`TRUE\` menjadi \`FALSE\`).
+
+**2. Penalaran Silogisme:**
+- Premis 1: Semua router bekerja di Layer 3.
+- Premis 2: MikroTik adalah router.
+- Kesimpulan: MikroTik bekerja di Layer 3.`,
+      followUp: `Memahami logika Boolean akan langsung membuat kemampuanmu dalam menulis kondisi \`if-else\` di semua bahasa pemrograman meningkat drastis.`
+    },
+
+    // --- E. UMUM ---
+    {
+      id: 'umum-produktivitas',
+      category: 'E. UMUM',
+      title: 'Produktivitas',
+      keywords: ['produktivitas', 'produktif', 'pomodoro', 'manajemen waktu', 'fokus belajar'],
+      patterns: [/produktivitas/i, /manajemen\s+waktu/i, /cara\s+fokus/i],
+      answer: `**Strategi Produktivitas & Manajemen Waktu**
+
+Produktivitas bukan berarti sibuk sepanjang hari, melainkan menyelesaikan hal yang paling berdampak dengan energi yang terjaga.
+
+**Metode Praktis yang Bisa Langsung Dipakai:**
+1. **Teknik Pomodoro:** Fokus penuh selama 25 menit tanpa gangguan notifikasi, lalu istirahat 5 menit. Ulangi 4 siklus.
+2. **Matriks Eisenhower:** Pisahkan tugas menjadi:
+   - *Penting & Mendesak* -> Kerjakan sekarang.
+   - *Penting & Tidak Mendesak* -> Jadwalkan (misal belajar skill baru).
+   - *Tidak Penting* -> Kurangi atau delegasikan.
+3. **Rule of Three:** Tentukan maksimal 3 target utama setiap hari agar tidak kewalahan.`,
+      followUp: `Mulai dari tugas tersulit di pagi/awal sesi saat energi otak masih segar (*Eat the Frog*).`
+    },
+    {
+      id: 'umum-pekerjaan',
+      category: 'E. UMUM',
+      title: 'Pekerjaan & Karier IT',
+      keywords: ['pekerjaan', 'karier', 'cv', 'portofolio', 'interview', 'kerja it', 'sysadmin'],
+      patterns: [/pekerjaan/i, /karier/i, /portofolio/i, /interview/i],
+      answer: `**Persiapan Karier & Dunia Kerja Teknologi**
+
+Untuk menonjol di bidang teknologi (TKJ, Network Engineer, Web Developer), perusahaan menilai kombinasi **skill teknis**, **portofolio nyata**, dan **komunikasi**.
+
+**Langkah Membangun Nilai Jual:**
+- **Dokumentasikan Proyek:** Simpan proyek coding di GitHub atau catat studi kasus topologi jaringan yang pernah kamu rancang.
+- **CV Singkat & Terukur:** Cantumkan keahlian spesifik (misal: *Konfigurasi MikroTik VLAN & Firewall*, *HTML/CSS/JS*, *SQL*) dan pencapaian nyata.
+- **Latih Troubleshooting:** Saat wawancara teknis, jelaskan *proses berpikir* kamu dalam mencari masalah, bukan hanya tebakan jawaban.`,
+      followUp: `Butuh bantuan menyusun daftar skill atau merencanakan proyek portofolio pertamamu? Beri tahu bidang yang kamu incar.`
+    },
+    {
+      id: 'umum-kreatif',
+      category: 'E. UMUM',
+      title: 'Ide Kreatif',
+      keywords: ['ide kreatif', 'ide proyek', 'brainstorming', 'inovasi', 'project idea'],
+      patterns: [/ide\s+kreatif/i, /ide\s+(proyek|project)/i],
+      answer: `**Inspirasi Ide Proyek Teknologi & Kreatif**
+
+Berikut beberapa ide proyek yang bagus untuk latihan sekaligus portofolio:
+
+1. **TKJ / Networking:** Rancang simulasi jaringan sekolah multi-VLAN dengan manajemen bandwidth dan hotspot voucher.
+2. **Web Development:** Buat aplikasi *To-Do List* atau *Kalkulator Subnetting IPv4* berbasis HTML, CSS, dan JavaScript.
+3. **Python Automation:** Skrip otomatis untuk merapikan file di folder Downloads berdasarkan ekstensi (\`.pdf\`, \`.jpg\`, \`.zip\`).
+4. **Database:** Sistem inventaris barang laboratorium komputer berbasis SQL.`,
+      followUp: `Pilih satu ide yang paling sesuai dengan minatmu saat ini, lalu pecah menjadi fitur kecil yang bisa diselesaikan dalam 1–2 hari.`
+    },
+    {
+      id: 'umum-pengetahuan',
+      category: 'E. UMUM',
+      title: 'Pengetahuan Umum',
+      keywords: ['pengetahuan umum', 'fakta teknologi', 'sejarah komputer', 'internet pertama'],
+      patterns: [/pengetahuan\s+umum/i, /sejarah\s+(komputer|internet)/i],
+      answer: `**Pengetahuan Umum Seputar Teknologi**
+
+- **Cikal Bakal Internet:** Dimulai dari proyek **ARPANET** pada tahun 1969 di Amerika Serikat yang awalnya hanya menghubungkan 4 komputer universitas.
+- **Penemu World Wide Web (WWW):** **Tim Berners-Lee** pada tahun 1989, sekaligus pencipta HTML dan HTTP pertama.
+- **Mengapa Disebut "Bug"?** Istilah *debugging* populer sejak tahun 1947 ketika teknisi komputer Harvard Mark II menemukan ngengat sungguhan tersangkut di relay mesin.`,
+      followUp: `Kamu bisa menanyakan topik spesifik dari kategori TKJ, Programming, Informatika, atau Pelajaran kapan saja.`
+    },
+    {
+      id: 'umum-perencanaan',
+      category: 'E. UMUM',
+      title: 'Perencanaan Kegiatan',
+      keywords: ['perencanaan', 'jadwal', 'rencana belajar', 'roadmap', 'timeline', 'event'],
+      patterns: [/perencanaan/i, /rencana\s+belajar/i, /roadmap/i, /jadwal\s+kegiatan/i],
+      answer: `**Kerangka Perencanaan Kegiatan & Belajar Terstruktur**
+
+Agar rencana tidak berhenti di wacana, gunakan format **5W + 1H** dan bagi menjadi target mingguan:
+
+1. **Tujuan Spesifik:** Apa hasil akhir yang ingin dicapai? (Misal: *Bisa konfigurasi dasar MikroTik dalam 2 minggu*).
+2. **Alokasi Waktu:** Tentukan jam belajar tetap (misal 45 menit setiap malam).
+3. **Sumber & Alat:** Siapkan modul, VirtualBox/GNS3, atau code editor.
+4. **Evaluasi:** Di akhir minggu, uji kemampuan dengan membuat mini-proyek tanpa melihat catatan.
+
+**Contoh Roadmap 4 Minggu Belajar Web:**
+- Minggu 1: Struktur HTML5 & Semantik.
+- Minggu 2: Styling CSS, Flexbox, & Responsive.
+- Minggu 3: Dasar JavaScript & Manipulasi DOM.
+- Minggu 4: Gabungkan menjadi 1 website portofolio utuh.`,
+      followUp: `Jika kamu punya target kegiatan tertentu, sebutkan tujuan dan durasinya agar kita susun langkahnya.`
+    }
+  ];
+
+  /* =========================================================================
+     3. APPLICATION STATE
+     ========================================================================= */
+  const state = {
+    chats: [],
+    activeChatId: null,
+    isProcessing: false,
+    attachment: null, // { name, content, size, lines }
+    sessionContext: {
+      lastTopicId: null,
+      lastCategory: null,
+      turnCount: 0
+    },
+    settings: {
+      particles: true,
+      glow: true,
+      typingSpeed: 'normal'
+    },
+    theme: 'cyber-dark'
+  };
+
+  /* =========================================================================
+     4. DOM REFERENCES
+     ========================================================================= */
+  const dom = {
+    appShell: document.getElementById('appShell'),
+    sidebar: document.getElementById('sidebar'),
+    sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+    sidebarToggleBtn: document.getElementById('sidebarToggleBtn'),
+    sidebarCloseBtn: document.getElementById('sidebarCloseBtn'),
+    newChatBtn: document.getElementById('newChatBtn'),
+    historyList: document.getElementById('historyList'),
+    historyCount: document.getElementById('historyCount'),
+    activeChatTitle: document.getElementById('activeChatTitle'),
+    clearCurrentChatBtn: document.getElementById('clearCurrentChatBtn'),
+    themeToggleBtn: document.getElementById('themeToggleBtn'),
+    headerInfoBtn: document.getElementById('headerInfoBtn'),
+    exploreKnowledgeBtn: document.getElementById('exploreKnowledgeBtn'),
+    aboutAokiraBtn: document.getElementById('aboutAokiraBtn'),
+    settingsBtn: document.getElementById('settingsBtn'),
+    chatViewport: document.getElementById('chatViewport'),
+    welcomeScreen: document.getElementById('welcomeScreen'),
+    messagesContainer: document.getElementById('messagesContainer'),
+    recommendationGrid: document.getElementById('recommendationGrid'),
+    chatForm: document.getElementById('chatForm'),
+    messageInput: document.getElementById('messageInput'),
+    sendBtn: document.getElementById('sendBtn'),
+    attachBtn: document.getElementById('attachBtn'),
+    fileAttachmentInput: document.getElementById('fileAttachmentInput'),
+    attachmentPreview: document.getElementById('attachmentPreview'),
+    attachmentFileName: document.getElementById('attachmentFileName'),
+    removeAttachmentBtn: document.getElementById('removeAttachmentBtn'),
+    knowledgeModal: document.getElementById('knowledgeModal'),
+    knowledgeSearchInput: document.getElementById('knowledgeSearchInput'),
+    knowledgeCategoriesGrid: document.getElementById('knowledgeCategoriesGrid'),
+    aboutModal: document.getElementById('aboutModal'),
+    settingsModal: document.getElementById('settingsModal'),
+    settingParticles: document.getElementById('settingParticles'),
+    settingGlow: document.getElementById('settingGlow'),
+    settingTypingSpeed: document.getElementById('settingTypingSpeed'),
+    exportHistoryBtn: document.getElementById('exportHistoryBtn'),
+    clearAllHistoryBtn: document.getElementById('clearAllHistoryBtn'),
+    dialogModal: document.getElementById('dialogModal'),
+    dialogModalTitle: document.getElementById('dialogModalTitle'),
+    dialogMessage: document.getElementById('dialogMessage'),
+    dialogInput: document.getElementById('dialogInput'),
+    dialogCancelBtn: document.getElementById('dialogCancelBtn'),
+    dialogConfirmBtn: document.getElementById('dialogConfirmBtn'),
+    toastContainer: document.getElementById('toastContainer'),
+    particleCanvas: document.getElementById('particleCanvas')
+  };
+
+  /* =========================================================================
+     5. SAFE STORAGE HELPERS
+     ========================================================================= */
+  function safeGetStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function safeSetStorage(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Ignore storage quota or sandbox restriction errors
+    }
+  }
+
+  /* =========================================================================
+     6. UTILITY FUNCTIONS
+     ========================================================================= */
+  function generateId(prefix = 'chat') {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function formatTime(isoString) {
+    const date = new Date(isoString);
+    return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(message) {
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    dom.toastContainer.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => toast.remove(), 260);
+    }, 2400);
+  }
+
+  async function copyTextToClipboard(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand('copy');
+      textarea.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  /* =========================================================================
+     7. SYNTAX HIGHLIGHTING & RICH MARKDOWN FORMATTER
+     ========================================================================= */
+  function highlightCode(code, lang) {
+    let escaped = escapeHtml(code);
+    const l = (lang || '').toLowerCase();
+
+    // Comments first
+    if (l === 'python' || l === 'py' || l === 'bash' || l === 'routeros') {
+      escaped = escaped.replace(/(#.*)$/gm, '<span class="tok-com">$1</span>');
+    } else {
+      escaped = escaped.replace(/(\/\/.*$)/gm, '<span class="tok-com">$1</span>');
+      escaped = escaped.replace(/(--\s.*$)/gm, '<span class="tok-com">$1</span>');
+    }
+
+    // Strings
+    escaped = escaped.replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g, '<span class="tok-str">$1</span>');
+
+    // HTML tags
+    if (l === 'html' || l === 'xml') {
+      escaped = escaped.replace(/(&lt;\/?[a-zA-Z0-9-]+(?:\s[^&]*?)?&gt;)/g, '<span class="tok-tag">$1</span>');
+    }
+
+    // Keywords
+    const keywords = /\b(const|let|var|function|return|if|else|for|while|def|import|from|print|SELECT|FROM|WHERE|INNER|JOIN|ON|ORDER|BY|DESC|INSERT|INTO|VALUES|echo|prepare|execute|add|set|chain|action|interface|address|disabled)\b/g;
+    escaped = escaped.replace(keywords, '<span class="tok-kw">$1</span>');
+
+    // Numbers
+    escaped = escaped.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+
+    return escaped;
+  }
+
+  function formatInlineMarkdown(text) {
+    let html = escapeHtml(text);
+    html = html.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    return html;
+  }
+
+  function renderRichContent(rawText) {
+    const codeBlocks = [];
+    const textWithTokens = rawText.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+      const idx = codeBlocks.length;
+      codeBlocks.push({ lang: lang || 'code', code: code.replace(/\n$/, '') });
+      return `__CODE_BLOCK_${idx}__`;
+    });
+
+    const lines = textWithTokens.split('\n');
+    const htmlParts = [];
+    let listType = null;
+
+    const closeList = () => {
+      if (listType) {
+        htmlParts.push(`</${listType}>`);
+        listType = null;
+      }
+    };
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+
+      if (!line) {
+        closeList();
+        continue;
+      }
+
+      const codeMatch = line.match(/^__CODE_BLOCK_(\d+)__$/);
+      if (codeMatch) {
+        closeList();
+        const block = codeBlocks[Number(codeMatch[1])];
+        const blockId = generateId('code');
+        htmlParts.push(
+          `<div class="code-block-wrapper" data-code-id="${blockId}">
+            <div class="code-block-header">
+              <span>${escapeHtml(block.lang.toUpperCase())}</span>
+              <button type="button" class="copy-code-btn" data-copy-code="${blockId}">Salin Kode</button>
+            </div>
+            <pre class="code-block-pre" id="${blockId}"><code>${highlightCode(block.code, block.lang)}</code></pre>
+          </div>`
+        );
+        continue;
+      }
+
+      if (line.startsWith('- ') || line.startsWith('• ')) {
+        if (listType !== 'ul') {
+          closeList();
+          listType = 'ul';
+          htmlParts.push('<ul>');
+        }
+        htmlParts.push(`<li>${formatInlineMarkdown(line.slice(2))}</li>`);
+        continue;
+      }
+
+      if (/^\d+\.\s+/.test(line)) {
+        if (listType !== 'ol') {
+          closeList();
+          listType = 'ol';
+          htmlParts.push('<ol>');
+        }
+        htmlParts.push(`<li>${formatInlineMarkdown(line.replace(/^\d+\.\s+/, ''))}</li>`);
+        continue;
+      }
+
+      closeList();
+      if (line.startsWith('### ')) {
+        htmlParts.push(`<h4>${formatInlineMarkdown(line.slice(4))}</h4>`);
+      } else {
+        htmlParts.push(`<p>${formatInlineMarkdown(line)}</p>`);
+      }
+    }
+
+    closeList();
+    return htmlParts.join('');
+  }
+
+  /* =========================================================================
+     8. LOCAL RULE-BASED CHATBOT ENGINE (NO API KEY)
+     ========================================================================= */
+  function evaluateSafeMath(input) {
+    const cleaned = input
+      .toLowerCase()
+      .replace(/^(hitung|berapa|hasil dari|kalkulasi)\s+/i, '')
+      .replace(/x/g, '*')
+      .replace(/:/g, '/')
+      .trim();
+
+    if (!/^[0-9+\-*/().\s%]+$/.test(cleaned) || !/\d/.test(cleaned)) {
+      return null;
+    }
+    try {
+      const fn = new Function(`"use strict"; return (${cleaned});`);
+      const res = fn();
+      if (typeof res === 'number' && Number.isFinite(res)) {
+        return { expr: cleaned, result: Number(res.toFixed(6)) };
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  function detectIntent(query) {
+    const q = query.toLowerCase().trim();
+
+    if (/\b(siapa kamu|siapa aokira|perkenalkan|tentang kamu|about aokira|identitas)\b/i.test(q)) {
+      return 'IDENTITY';
+    }
+    if (/\b(siapa pembuatmu|siapa yang membuat|creator|developer|firmansyah)\b/i.test(q)) {
+      return 'CREATOR';
+    }
+    if (/\b(api key|openai|gemini|pakai ai apa|cara kerja kamu|arsitektur|offline)\b/i.test(q)) {
+      return 'ARCHITECTURE';
+    }
+    if (/^(halo|hai|hello|hi|selamat pagi|selamat siang|selamat sore|selamat malam|assalamualaikum|p)\b/i.test(q) && q.split(/\s+/).length <= 5) {
+      return 'GREETING';
+    }
+    if (/\b(lanjut|lebih lanjut|detail|contoh lain|penjelasan tambahan|mengapa begitu|bagaimana cara)\b/i.test(q) && state.sessionContext.lastTopicId) {
+      return 'FOLLOW_UP';
+    }
+    if (/\b(bantu apa saja|kemampuan|topik apa|menu|bisa apa)\b/i.test(q)) {
+      return 'CAPABILITIES';
+    }
+    return 'KNOWLEDGE_SEARCH';
+  }
+
+  function findBestKnowledgeMatch(query) {
+    const q = query.toLowerCase();
+    let bestEntry = null;
+    let bestScore = 0;
+
+    for (const entry of KNOWLEDGE_BASE) {
+      let score = 0;
+
+      for (const kw of entry.keywords) {
+        if (q.includes(kw)) {
+          score += kw.includes(' ') ? 5 : 3;
+        }
+      }
+
+      for (const rx of entry.patterns) {
+        if (rx.test(q)) {
+          score += 6;
+        }
+      }
+
+      if (q.includes(entry.title.toLowerCase())) {
+        score += 6;
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestEntry = entry;
+      }
+    }
+
+    return bestScore >= 3 ? bestEntry : null;
+  }
+
+  function buildAttachmentAnalysis(attachment) {
+    const ext = attachment.name.split('.').pop().toLowerCase();
+    const lines = attachment.content.split('\n').length;
+    const chars = attachment.content.length;
+    const preview = attachment.content.slice(0, 260).trim();
+
+    return `**Analisis File Lokal: \`${attachment.name}\`**
+- **Format:** \`.${ext}\`
+- **Jumlah Baris:** ${lines} baris (${chars} karakter)
+- **Cuplikan Awal:**
+\`\`\`${ext}
+${preview}${attachment.content.length > 260 ? '\n// ... (terpotong untuk pratinjau)' : ''}
+\`\`\``;
+  }
+
+  function generateAokiraResponse(userText, attachment = null) {
+    state.sessionContext.turnCount += 1;
+    const intent = detectIntent(userText);
+    let body = '';
+
+    // Include attachment analysis if a local file was attached
+    const attachmentSection = attachment ? `${buildAttachmentAnalysis(attachment)}\n\n` : '';
+
+    // 1. Check simple math calculation
+    const mathResult = evaluateSafeMath(userText);
+    if (mathResult) {
+      state.sessionContext.lastTopicId = 'pel-matematika';
+      state.sessionContext.lastCategory = 'D. PELAJARAN';
+      body = `**Hasil Perhitungan Lokal**\n\nEkspresi: \`${mathResult.expr}\`\nHasil: **${mathResult.result}**\n\nJika kamu ingin mempelajari langkah konsep aljabar atau rumus matematika di baliknya, silakan tanyakan ya!`;
+      return { intro: MANDATORY_OPENING, body: attachmentSection + body };
+    }
+
+    // 2. Handle specific intents
+    if (intent === 'IDENTITY') {
+      body = FULL_IDENTITY_TEXT;
+    } else if (intent === 'CREATOR') {
+      body = `Aku diciptakan, dirancang, dan dikembangkan oleh **Firmansyah** sebagai asisten virtual bertema teknologi futuristik (**AOKIRA AI**). Seluruh logika respons dan database pengetahuanku dibangun secara lokal menggunakan JavaScript murni tanpa layanan AI eksternal.`;
+    } else if (intent === 'ARCHITECTURE') {
+      body = `**Arsitektur Lokal AOKIRA AI (Tanpa API Key)**\n\nAku berjalan 100% secara lokal di browser menggunakan:\n- **Rule-Based Engine & Intent Recognition** untuk memahami maksud pesanmu.\n- **Keyword Scoring & Pattern Matching** untuk mencocokkan pertanyaan dengan topik yang tepat.\n- **Database Pengetahuan Lokal** yang dikelompokkan dalam 5 kategori (TKJ, Programming, Informatika, Pelajaran, dan Umum).\n- **Session Context Memory** untuk mengingat topik percakapan sebelumnya.\n\nKarena tidak menggunakan API eksternal atau kecerdasan AI generatif tanpa batas, jawabanku bersumber dari basis pengetahuan lokal yang terkurasi.`;
+    } else if (intent === 'GREETING') {
+      body = `Senang bisa menyapamu! Kamu bisa langsung memilih topik belajar seperti **MikroTik, IP Address & Subnetting, HTML/CSS/JavaScript, Python, SQL, Troubleshooting Jaringan, Matematika**, atau klik menu **Explore Knowledge** di sidebar kiri.`;
+    } else if (intent === 'CAPABILITIES') {
+      body = `**Daftar Bidang Pengetahuan Lokal Aokira:**\n- **A. TKJ:** Jaringan komputer, IP Address, Subnetting, Routing, Switching, VLAN, DNS, DHCP, Firewall, MikroTik, OSI Layer, TCP/IP, Troubleshooting.\n- **B. Programming:** HTML, CSS, JavaScript, Python, PHP, SQL, Algoritma, Struktur Data, Debugging.\n- **C. Informatika:** Sistem Operasi, Hardware & Software, Database, Keamanan Informasi, Cloud Computing, AI.\n- **D. Pelajaran:** Matematika, Fisika, Bahasa Indonesia, Bahasa Inggris, Logika.\n- **E. Umum:** Produktivitas, Pekerjaan, Ide Kreatif, Pengetahuan Umum, Perencanaan.\n\nTanyakan topik mana saja yang ingin kamu pelajari sekarang!`;
+    } else if (intent === 'FOLLOW_UP') {
+      const prev = KNOWLEDGE_BASE.find((item) => item.id === state.sessionContext.lastTopicId);
+      if (prev) {
+        body = `**Pendalaman Topik Sebelumnya: ${prev.title} (${prev.category})**\n\n${prev.followUp}`;
+      }
+    }
+
+    // 3. Knowledge base search if body is still empty
+    if (!body) {
+      const match = findBestKnowledgeMatch(userText);
+      if (match) {
+        state.sessionContext.lastTopicId = match.id;
+        state.sessionContext.lastCategory = match.category;
+        body = `${match.answer}\n\n${match.followUp}`;
+      } else if (attachment) {
+        body = `Aku telah membaca file lokal **${attachment.name}**. Kamu dapat menanyakan konsep dari bahasa pemrograman tersebut (misalnya HTML, CSS, JavaScript, Python, PHP, atau SQL) agar aku berikan penjelasannya.`;
+      } else {
+        body = `Pertanyaanmu tentang *"${userText.slice(0, 80)}"* belum tercatat secara spesifik di database aturan lokalku.\n\nSebagai asisten berbasis pengetahuan lokal tanpa API eksternal, aku paling optimal membantu topik di bidang:\n- **TKJ & Networking:** MikroTik, IP Address, Subnetting, VLAN, DNS, DHCP, Firewall, OSI Layer, Troubleshooting.\n- **Programming:** HTML, CSS, JavaScript, Python, PHP, SQL, Algoritma, Debugging.\n- **Informatika, Pelajaran & Umum:** Sistem Operasi, Database, Matematika, Fisika, Bahasa Inggris, Produktivitas.\n\nCoba tuliskan kata kunci topik di atas atau buka menu **Explore Knowledge** di sidebar untuk memilih materi secara langsung!`;
+      }
+    }
+
+    return {
+      intro: MANDATORY_OPENING,
+      body: attachmentSection + body
+    };
+  }
+
+  /* =========================================================================
+     9. CHAT & HISTORY MANAGEMENT
+     ========================================================================= */
+  function getActiveChat() {
+    return state.chats.find((c) => c.id === state.activeChatId) || null;
+  }
+
+  function saveChats() {
+    safeSetStorage(STORAGE_KEYS.CHATS, state.chats);
+    safeSetStorage(STORAGE_KEYS.ACTIVE_ID, state.activeChatId);
+  }
+
+  function createNewChat(switchImmediately = true) {
+    const newChat = {
+      id: generateId('chat'),
+      title: 'Percakapan Baru',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      messages: []
+    };
+    state.chats.unshift(newChat);
+    if (switchImmediately) {
+      state.activeChatId = newChat.id;
+      state.sessionContext = { lastTopicId: null, lastCategory: null, turnCount: 0 };
+    }
+    saveChats();
+    renderHistory();
+    renderActiveChat();
+    return newChat;
+  }
+
+  function selectChat(chatId) {
+    state.activeChatId = chatId;
+    state.sessionContext = { lastTopicId: null, lastCategory: null, turnCount: 0 };
+    saveChats();
+    renderHistory();
+    renderActiveChat();
+    closeMobileSidebar();
+  }
+
+  function renameChat(chatId) {
+    const chat = state.chats.find((c) => c.id === chatId);
+    if (!chat) return;
+
+    openDialog({
+      title: 'Ganti Nama Percakapan',
+      message: 'Masukkan judul baru untuk percakapan ini:',
+      showInput: true,
+      initialValue: chat.title,
+      confirmText: 'Simpan',
+      onConfirm: (val) => {
+        const trimmed = (val || '').trim();
+        if (trimmed) {
+          chat.title = trimmed.slice(0, 60);
+          chat.updatedAt = new Date().toISOString();
+          saveChats();
+          renderHistory();
+          renderActiveChatHeader();
+          showToast('Nama percakapan diperbarui.');
+        }
+      }
+    });
+  }
+
+  function deleteChat(chatId) {
+    const chat = state.chats.find((c) => c.id === chatId);
+    if (!chat) return;
+
+    openDialog({
+      title: 'Hapus Percakapan',
+      message: `Yakin ingin menghapus riwayat "${chat.title}"?`,
+      showInput: false,
+      confirmText: 'Hapus',
+      isDanger: true,
+      onConfirm: () => {
+        state.chats = state.chats.filter((c) => c.id !== chatId);
+        if (state.activeChatId === chatId) {
+          if (state.chats.length > 0) {
+            state.activeChatId = state.chats[0].id;
+          } else {
+            createNewChat(true);
+            return;
+          }
+        }
+        saveChats();
+        renderHistory();
+        renderActiveChat();
+        showToast('Percakapan dihapus.');
+      }
+    });
+  }
+
+  /* =========================================================================
+     10. UI RENDERING
+     ========================================================================= */
+  function renderHistory() {
+    dom.historyCount.textContent = String(state.chats.length);
+    dom.historyList.innerHTML = '';
+
+    for (const chat of state.chats) {
+      const item = document.createElement('div');
+      item.className = `history-item${chat.id === state.activeChatId ? ' active' : ''}`;
+      item.setAttribute('role', 'listitem');
+
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'history-item-title';
+      titleSpan.textContent = chat.title;
+      titleSpan.title = chat.title;
+      titleSpan.addEventListener('click', () => selectChat(chat.id));
+
+      const actions = document.createElement('div');
+      actions.className = 'history-item-actions';
+
+      const renameBtn = document.createElement('button');
+      renameBtn.type = 'button';
+      renameBtn.className = 'history-action-btn';
+      renameBtn.title = 'Ganti nama';
+      renameBtn.setAttribute('aria-label', 'Ganti nama percakapan');
+      renameBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`;
+      renameBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        renameChat(chat.id);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'history-action-btn delete';
+      delBtn.title = 'Hapus';
+      delBtn.setAttribute('aria-label', 'Hapus percakapan');
+      delBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg>`;
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteChat(chat.id);
+      });
+
+      actions.append(renameBtn, delBtn);
+      item.append(titleSpan, actions);
+      dom.historyList.appendChild(item);
+    }
+  }
+
+  function renderActiveChatHeader() {
+    const chat = getActiveChat();
+    dom.activeChatTitle.textContent = chat ? chat.title : 'Percakapan Baru';
+  }
+
+  function createBotAvatarHtml() {
+    return `
+      <div class="bot-avatar" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="10" width="24" height="20" rx="5" stroke="#00E5FF" stroke-width="1.8" fill="rgba(22,119,255,0.14)" />
+          <line x1="20" y1="4" x2="20" y2="10" stroke="#00E5FF" stroke-width="1.8" />
+          <circle cx="20" cy="4" r="2" fill="#00E5FF" />
+          <rect x="12.5" y="16" width="5" height="4" rx="1.5" fill="#00E5FF" />
+          <rect x="22.5" y="16" width="5" height="4" rx="1.5" fill="#00E5FF" />
+          <path d="M15 24.5H25" stroke="#1677FF" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>`;
+  }
+
+  function renderMessageElement(msg) {
+    const row = document.createElement('div');
+    row.className = `message-row ${msg.role}`;
+
+    if (msg.role === 'bot') {
+      row.insertAdjacentHTML('beforeend', createBotAvatarHtml());
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'message-bubble-wrap';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble';
+
+    if (msg.attachmentName) {
+      const att = document.createElement('div');
+      att.className = 'attachment-tag';
+      att.textContent = `Lampiran: ${msg.attachmentName}`;
+      bubble.appendChild(att);
+    }
+
+    if (msg.role === 'bot') {
+      const introDiv = document.createElement('div');
+      introDiv.className = 'bot-intro-block';
+      introDiv.innerHTML = renderRichContent(msg.intro || MANDATORY_OPENING);
+
+      const bodyDiv = document.createElement('div');
+      bodyDiv.className = 'bot-body-block';
+      bodyDiv.innerHTML = renderRichContent(msg.body || msg.text || '');
+
+      bubble.append(introDiv, bodyDiv);
+    } else {
+      const p = document.createElement('p');
+      p.textContent = msg.text;
+      p.style.whiteSpace = 'pre-wrap';
+      bubble.appendChild(p);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'message-meta';
+
+    const timeSpan = document.createElement('span');
+    timeSpan.textContent = formatTime(msg.timestamp);
+    meta.appendChild(timeSpan);
+
+    if (msg.role === 'bot') {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'copy-msg-btn';
+      copyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Salin Jawaban`;
+      copyBtn.addEventListener('click', async () => {
+        const fullText = `${msg.intro || MANDATORY_OPENING}\n\n${msg.body || msg.text || ''}`;
+        const ok = await copyTextToClipboard(fullText);
+        showToast(ok ? 'Jawaban disalin ke clipboard!' : 'Gagal menyalin teks.');
+      });
+      meta.appendChild(copyBtn);
+    }
+
+    wrap.append(bubble, meta);
+    row.appendChild(wrap);
+    return row;
+  }
+
+  function renderActiveChat() {
+    renderActiveChatHeader();
+    const chat = getActiveChat();
+    dom.messagesContainer.innerHTML = '';
+
+    if (!chat || chat.messages.length === 0) {
+      dom.welcomeScreen.hidden = false;
+      dom.messagesContainer.hidden = true;
+    } else {
+      dom.welcomeScreen.hidden = true;
+      dom.messagesContainer.hidden = false;
+      for (const msg of chat.messages) {
+        dom.messagesContainer.appendChild(renderMessageElement(msg));
+      }
+      scrollToBottom();
+    }
+  }
+
+  function showTypingIndicator() {
+    dom.welcomeScreen.hidden = true;
+    dom.messagesContainer.hidden = false;
+
+    const row = document.createElement('div');
+    row.className = 'message-row bot';
+    row.id = 'typingIndicatorRow';
+    row.innerHTML = `
+      ${createBotAvatarHtml()}
+      <div class="message-bubble-wrap">
+        <div class="message-bubble typing-bubble">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+          <span class="typing-label">Aokira sedang memproses...</span>
+        </div>
+      </div>`;
+    dom.messagesContainer.appendChild(row);
+    scrollToBottom();
+  }
+
+  function removeTypingIndicator() {
+    const row = document.getElementById('typingIndicatorRow');
+    if (row) row.remove();
+  }
+
+  function scrollToBottom() {
+    requestAnimationFrame(() => {
+      dom.chatViewport.scrollTop = dom.chatViewport.scrollHeight;
+    });
+  }
+
+  /* =========================================================================
+     11. SEND MESSAGE FLOW
+     ========================================================================= */
+  function handleSendMessage(overrideText = null) {
+    if (state.isProcessing) return;
+
+    const text = (overrideText !== null ? overrideText : dom.messageInput.value).trim();
+    const attachment = state.attachment;
+
+    if (!text && !attachment) return;
+
+    const finalUserText = text || `Tolong periksa lampiran file ${attachment.name}`;
+    let chat = getActiveChat();
+    if (!chat) {
+      chat = createNewChat(true);
+    }
+
+    // Update chat title from first user message
+    if (chat.messages.length === 0) {
+      chat.title = finalUserText.length > 36 ? `${finalUserText.slice(0, 36)}...` : finalUserText;
+    }
+
+    const userMsg = {
+      id: generateId('msg'),
+      role: 'user',
+      text: finalUserText,
+      attachmentName: attachment ? attachment.name : null,
+      timestamp: new Date().toISOString()
+    };
+
+    chat.messages.push(userMsg);
+    chat.updatedAt = new Date().toISOString();
+    saveChats();
+
+    if (overrideText === null) {
+      dom.messageInput.value = '';
+      autoResizeTextarea();
+    }
+    clearAttachment();
+
+    renderHistory();
+    renderActiveChat();
+    showToast('Pesan terkirim ke Aokira.');
+
+    // Simulate local processing delay
+    state.isProcessing = true;
+    dom.sendBtn.disabled = true;
+    showTypingIndicator();
+
+    const delayMap = { instant: 100, fast: 350, normal: 700 };
+    const delay = delayMap[state.settings.typingSpeed] || 700;
+
+    setTimeout(() => {
+      removeTypingIndicator();
+      const response = generateAokiraResponse(finalUserText, attachment);
+
+      const botMsg = {
+        id: generateId('msg'),
+        role: 'bot',
+        intro: response.intro,
+        body: response.body,
+        timestamp: new Date().toISOString()
+      };
+
+      chat.messages.push(botMsg);
+      chat.updatedAt = new Date().toISOString();
+      saveChats();
+
+      dom.messagesContainer.appendChild(renderMessageElement(botMsg));
+      scrollToBottom();
+
+      state.isProcessing = false;
+      dom.sendBtn.disabled = false;
+      dom.messageInput.focus();
+    }, delay);
+  }
+
+  /* =========================================================================
+     12. KNOWLEDGE EXPLORER, MODALS & DIALOGS
+     ========================================================================= */
+  function renderKnowledgeExplorer(filterText = '') {
+    const query = filterText.toLowerCase().trim();
+    const grouped = {};
+
+    for (const item of KNOWLEDGE_BASE) {
+      const match =
+        !query ||
+        item.title.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query) ||
+        item.keywords.some((k) => k.includes(query));
+
+      if (!match) continue;
+      if (!grouped[item.category]) grouped[item.category] = [];
+      grouped[item.category].push(item);
+    }
+
+    dom.knowledgeCategoriesGrid.innerHTML = '';
+    const categories = Object.keys(grouped);
+
+    if (categories.length === 0) {
+      dom.knowledgeCategoriesGrid.innerHTML = '<p class="modal-subtitle">Tidak ada topik yang cocok dengan pencarianmu.</p>';
+      return;
+    }
+
+    for (const cat of categories) {
+      const card = document.createElement('div');
+      card.className = 'knowledge-cat-card';
+
+      const title = document.createElement('div');
+      title.className = 'knowledge-cat-title';
+      title.textContent = cat;
+
+      const list = document.createElement('div');
+      list.className = 'knowledge-topic-list';
+
+      for (const topic of grouped[cat]) {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'topic-pill';
+        pill.textContent = topic.title;
+        pill.addEventListener('click', () => {
+          closeModal('knowledgeModal');
+          closeMobileSidebar();
+          handleSendMessage(`Jelaskan tentang ${topic.title}`);
+        });
+        list.appendChild(pill);
+      }
+
+      card.append(title, list);
+      dom.knowledgeCategoriesGrid.appendChild(card);
+    }
+  }
+
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.hidden = false;
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.hidden = true;
+  }
+
+  let activeDialogCallback = null;
+
+  function openDialog({ title, message, showInput, initialValue = '', confirmText = 'Konfirmasi', isDanger = false, onConfirm }) {
+    dom.dialogModalTitle.textContent = title;
+    dom.dialogMessage.textContent = message;
+    dom.dialogInput.hidden = !showInput;
+    dom.dialogInput.value = initialValue;
+    dom.dialogConfirmBtn.textContent = confirmText;
+    dom.dialogConfirmBtn.className = isDanger ? 'cyber-btn-danger' : 'cyber-btn-primary';
+    activeDialogCallback = onConfirm;
+    openModal('dialogModal');
+    if (showInput) {
+      setTimeout(() => dom.dialogInput.focus(), 50);
+    }
+  }
+
+  /* =========================================================================
+     13. SETTINGS, THEME, SIDEBAR & ATTACHMENTS
+     ========================================================================= */
+  function applySettings() {
+    document.documentElement.classList.toggle('no-glow', !state.settings.glow);
+    dom.particleCanvas.style.display = state.settings.particles ? 'block' : 'none';
+    dom.settingParticles.checked = state.settings.particles;
+    dom.settingGlow.checked = state.settings.glow;
+    dom.settingTypingSpeed.value = state.settings.typingSpeed;
+  }
+
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    safeSetStorage(STORAGE_KEYS.THEME, theme);
+  }
+
+  function toggleTheme() {
+    const next = state.theme === 'cyber-dark' ? 'electric-slate' : 'cyber-dark';
+    applyTheme(next);
+    showToast(next === 'cyber-dark' ? 'Tema: Cyber Dark (#050816)' : 'Tema: Electric Slate (#070D1F)');
+  }
+
+  function toggleSidebar() {
+    if (window.innerWidth <= 900) {
+      dom.appShell.classList.toggle('sidebar-open-mobile');
+    } else {
+      dom.appShell.classList.toggle('sidebar-collapsed');
+    }
+  }
+
+  function closeMobileSidebar() {
+    dom.appShell.classList.remove('sidebar-open-mobile');
+  }
+
+  function autoResizeTextarea() {
+    const el = dom.messageInput;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
+  }
+
+  function clearAttachment() {
+    state.attachment = null;
+    dom.fileAttachmentInput.value = '';
+    dom.attachmentPreview.hidden = true;
+  }
+
+  /* =========================================================================
+     14. DIGITAL PARTICLE BACKGROUND
+     ========================================================================= */
+  function initParticles() {
+    const canvas = dom.particleCanvas;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const count = Math.min(55, Math.floor((width * height) / 26000));
+    const particles = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      r: Math.random() * 1.8 + 0.8
+    }));
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    function animate() {
+      if (state.settings.particles) {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0, 229, 255, 0.55)';
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(22, 119, 255, ${(1 - dist / 130) * 0.25})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  }
+
+  /* =========================================================================
+     15. EVENT BINDINGS & INITIALIZATION
+     ========================================================================= */
+  function bindEvents() {
+    dom.sidebarToggleBtn.addEventListener('click', toggleSidebar);
+    dom.sidebarCloseBtn.addEventListener('click', closeMobileSidebar);
+    dom.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+    dom.newChatBtn.addEventListener('click', () => {
+      createNewChat(true);
+      closeMobileSidebar();
+      showToast('Percakapan baru dibuat.');
+    });
+
+    dom.clearCurrentChatBtn.addEventListener('click', () => {
+      const chat = getActiveChat();
+      if (chat) deleteChat(chat.id);
+    });
+
+    dom.themeToggleBtn.addEventListener('click', toggleTheme);
+    dom.headerInfoBtn.addEventListener('click', () => openModal('aboutModal'));
+    dom.aboutAokiraBtn.addEventListener('click', () => {
+      closeMobileSidebar();
+      openModal('aboutModal');
+    });
+
+    dom.exploreKnowledgeBtn.addEventListener('click', () => {
+      closeMobileSidebar();
+      renderKnowledgeExplorer('');
+      dom.knowledgeSearchInput.value = '';
+      openModal('knowledgeModal');
+    });
+
+    dom.knowledgeSearchInput.addEventListener('input', (e) => {
+      renderKnowledgeExplorer(e.target.value);
+    });
+
+    dom.settingsBtn.addEventListener('click', () => {
+      closeMobileSidebar();
+      openModal('settingsModal');
+    });
+
+    // Welcome recommendation cards
+    dom.recommendationGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.rec-card');
+      if (card && card.dataset.prompt) {
+        handleSendMessage(card.dataset.prompt);
+      }
+    });
+
+    // Code block copy delegation
+    dom.messagesContainer.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.copy-code-btn');
+      if (!btn) return;
+      const codeEl = document.getElementById(btn.dataset.copyCode);
+      if (!codeEl) return;
+      const ok = await copyTextToClipboard(codeEl.textContent);
+      showToast(ok ? 'Kode berhasil disalin!' : 'Gagal menyalin kode.');
+    });
+
+    // Form submit & textarea Enter behavior
+    dom.chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSendMessage();
+    });
+
+    dom.messageInput.addEventListener('input', autoResizeTextarea);
+    dom.messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage();
+      }
+    });
+
+    // File attachment
+    dom.attachBtn.addEventListener('click', () => dom.fileAttachmentInput.click());
+    dom.removeAttachmentBtn.addEventListener('click', clearAttachment);
+    dom.fileAttachmentInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.attachment = {
+          name: file.name,
+          content: String(reader.result || '')
+        };
+        dom.attachmentFileName.textContent = file.name;
+        dom.attachmentPreview.hidden = false;
+        showToast(`File "${file.name}" dilampirkan.`);
+      };
+      reader.readAsText(file);
+    });
+
+    // Modal close buttons & backdrop click
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+    document.querySelectorAll('.modal-overlay').forEach((overlay) => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.hidden = true;
+      });
+    });
+
+    // Settings controls
+    dom.settingParticles.addEventListener('change', (e) => {
+      state.settings.particles = e.target.checked;
+      safeSetStorage(STORAGE_KEYS.SETTINGS, state.settings);
+      applySettings();
+    });
+
+    dom.settingGlow.addEventListener('change', (e) => {
+      state.settings.glow = e.target.checked;
+      safeSetStorage(STORAGE_KEYS.SETTINGS, state.settings);
+      applySettings();
+    });
+
+    dom.settingTypingSpeed.addEventListener('change', (e) => {
+      state.settings.typingSpeed = e.target.value;
+      safeSetStorage(STORAGE_KEYS.SETTINGS, state.settings);
+    });
+
+    dom.exportHistoryBtn.addEventListener('click', () => {
+      const dataStr = JSON.stringify(state.chats, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aokira-ai-history-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Riwayat percakapan diekspor.');
+    });
+
+    dom.clearAllHistoryBtn.addEventListener('click', () => {
+      openDialog({
+        title: 'Hapus Semua Riwayat',
+        message: 'Semua riwayat percakapan yang tersimpan di browser akan dihapus permanen. Lanjutkan?',
+        showInput: false,
+        confirmText: 'Hapus Semua',
+        isDanger: true,
+        onConfirm: () => {
+          state.chats = [];
+          createNewChat(true);
+          closeModal('settingsModal');
+          showToast('Semua riwayat berhasil dihapus.');
+        }
+      });
+    });
+
+    // Dialog buttons
+    dom.dialogCancelBtn.addEventListener('click', () => closeModal('dialogModal'));
+    dom.dialogConfirmBtn.addEventListener('click', () => {
+      const val = dom.dialogInput.value;
+      closeModal('dialogModal');
+      if (typeof activeDialogCallback === 'function') {
+        activeDialogCallback(val);
+      }
+    });
+  }
+
+  function init() {
+    const savedSettings = safeGetStorage(STORAGE_KEYS.SETTINGS, null);
+    if (savedSettings) {
+      state.settings = { ...state.settings, ...savedSettings };
+    }
+    applySettings();
+
+    const savedTheme = safeGetStorage(STORAGE_KEYS.THEME, 'cyber-dark');
+    applyTheme(savedTheme);
+
+    const savedChats = safeGetStorage(STORAGE_KEYS.CHATS, []);
+    const savedActiveId = safeGetStorage(STORAGE_KEYS.ACTIVE_ID, null);
+
+    if (Array.isArray(savedChats) && savedChats.length > 0) {
+      state.chats = savedChats;
+      state.activeChatId = savedChats.some((c) => c.id === savedActiveId) ? savedActiveId : savedChats[0].id;
+    } else {
+      createNewChat(true);
+    }
+
+    renderHistory();
+    renderActiveChat();
+    bindEvents();
+    initParticles();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+</script>
+</body>
+</html>
+```
